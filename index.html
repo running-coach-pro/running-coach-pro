@@ -405,19 +405,37 @@
                     <p id="detail-instructions" class="leading-relaxed bg-slate-900 p-2.5 rounded-xl border border-slate-700 mt-1 whitespace-pre-line text-[11px]"></p>
                 </div>
 
-                <!-- COACH ADATTIVO POST-ALLENAMENTO -->
+                <!-- COACH ADATTIVO POST-ALLENAMENTO & TUTELA INFORTUNI -->
                 <div class="bg-slate-900/80 p-3 rounded-xl border border-emerald-500/30 space-y-2">
                     <label class="block text-emerald-400 uppercase font-bold text-[10px]">🧠 Sensazione Fisica Post-Allenamento (Coach AI)</label>
-                    <select id="detail-feeling" class="w-full p-2 bg-slate-800 rounded-xl border border-slate-700 text-white text-xs">
+                    <select id="detail-feeling" onchange="app.handleFeelingChange()" class="w-full p-2 bg-slate-800 rounded-xl border border-slate-700 text-white text-xs">
                         <option value="ottimo">🟢 Ottimo / Gambe fresche</option>
                         <option value="gestibile" selected>🔵 Faticoso ma gestibile</option>
                         <option value="stanco">🟡 Stanco / Gambe pesanti (alleggerisci prossime sedute)</option>
-                        <option value="fastidio">🔴 Fastidio / Dolore fisico (tutela carico & infortuni)</option>
+                        <option value="fastidio">🟠 Fastidio / Dolore localizzato (intervento mirato)</option>
+                        <option value="infortunio">🔴 Infortunio / Stop temporaneo (pausa + rientro graduale)</option>
                     </select>
+
+                    <div id="injury-zone-container" class="hidden space-y-1 pt-1">
+                        <label class="block text-amber-400 uppercase font-bold text-[10px]">🩺 Distretto / Problema Fisico Mirato</label>
+                        <select id="detail-injury-zone" class="w-full p-2 bg-slate-800 rounded-xl border border-amber-500/40 text-white text-xs">
+                            <option value="arco_piede">Arco plantare / Piede / Fascite</option>
+                            <option value="polpaccio_tendine">Polpaccio / Tendine d'Achille</option>
+                            <option value="ginocchio">Ginocchio / Rotula</option>
+                            <option value="caviglia">Caviglia / Distorsione</option>
+                            <option value="schiena_lombare">Schiena / Zona lombare / Anca</option>
+                            <option value="muscolare_generico">Affaticamento / Contrattura muscolare</option>
+                        </select>
+                    </div>
+
                     <div>
                         <label class="block text-slate-400 uppercase font-semibold text-[10px] mb-1">Diario (Note)</label>
-                        <textarea id="detail-notes" rows="2" class="w-full p-2 bg-slate-800 rounded-xl border border-slate-700 text-white text-xs" placeholder="Sensazioni, polpaccio, arco plantare, stanchezza..."></textarea>
+                        <textarea id="detail-notes" rows="2" class="w-full p-2 bg-slate-800 rounded-xl border border-slate-700 text-white text-xs" placeholder="Es. fastidio arco plantare, polpaccio contratto, stop 4 giorni..."></textarea>
                     </div>
+
+                    <button type="button" id="btn-apply-injury-stop" onclick="app.applyInjuryStopNow()" class="hidden w-full py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold rounded-lg text-[11px] border border-rose-500/40 cursor-pointer">
+                        🛑 Attiva Stop Infortunio & Rientro Graduale Ora
+                    </button>
                 </div>
             </div>
 
@@ -1491,7 +1509,7 @@
                             desc = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${sessionKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
                         }
 
-                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile" };
+                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile", injuryZone: "arco_piede" };
                     });
 
                     let actualWeekKm = +(daysData.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
@@ -1509,70 +1527,190 @@
                 alert(`✨ Programma aggiornato con successo (${weeksCount} settimane)!`);
             }
 
-            // --- COACH ADATTIVO: VALUTAZIONE STATO FISICO & PREVENZIONE SOVRACCARICO ---
-            applyPostWorkoutAdaptation(feeling, notesText) {
-                const textLower = (notesText || "").toLowerCase();
-                const painKeywords = ["dolore", "fastidio", "male", "fitta", "polpaccio", "arco", "plantare", "piede", "caviglia", "ginocchio", "schiena", "tendine", "infortunio"];
-                const fatigueKeywords = ["pesanti", "stanco", "stanca", "stanchezza", "affaticato", "affaticata", "esausto", "scarico", "sonno", "fatica"];
+            handleFeelingChange() {
+                const val = document.getElementById('detail-feeling').value;
+                const showZone = (val === 'fastidio' || val === 'infortunio');
+                document.getElementById('injury-zone-container').classList.toggle('hidden', !showZone);
+                document.getElementById('btn-apply-injury-stop').classList.toggle('hidden', val !== 'infortunio');
+            }
 
-                const hasPainSignal = (feeling === "fastidio") || painKeywords.some(k => textLower.includes(k));
-                const hasFatigueSignal = (feeling === "stanco") || fatigueKeywords.some(k => textLower.includes(k));
+            detectInjuryZoneFromInputs(selectedZone, notesText) {
+                const t = (notesText || "").toLowerCase();
+                if (t.includes("arco") || t.includes("plantare") || t.includes("piede") || t.includes("fascite") || t.includes("tallone")) return "arco_piede";
+                if (t.includes("polpaccio") || t.includes("tendine") || t.includes("achille")) return "polpaccio_tendine";
+                if (t.includes("ginocchio") || t.includes("rotula")) return "ginocchio";
+                if (t.includes("caviglia") || t.includes("storta") || t.includes("distorsione")) return "caviglia";
+                if (t.includes("schiena") || t.includes("lombare") || t.includes("anca")) return "schiena_lombare";
+                return selectedZone || "muscolare_generico";
+            }
 
-                if (!hasPainSignal && !hasFatigueSignal) {
-                    return null;
-                }
+            getZoneAdvice(zoneKey) {
+                const map = {
+                    arco_piede: {
+                        label: "Arco plantare / Piede",
+                        advice: "Evita ripetute, allunghi e terreni sconnessi; privilegia scarpe stabili/ammortizzate e ritmo lento."
+                    },
+                    polpaccio_tendine: {
+                        label: "Polpaccio / Tendine d'Achille",
+                        advice: "Stop a salite, scatti e cambi di ritmo bruschi; mantieni cadenza agile senza spingere di avampiede."
+                    },
+                    ginocchio: {
+                        label: "Ginocchio",
+                        advice: "Riduci il chilometraggio complessivo ed evita discese o lunghi impegnativi finché non scompare il fastidio."
+                    },
+                    caviglia: {
+                        label: "Caviglia",
+                        advice: "Corri solo su asfalto o ciclabile regolare e pianeggiante a ritmo controllato, fermandoti se avverti instabilità."
+                    },
+                    schiena_lombare: {
+                        label: "Schiena / Zona lombare",
+                        advice: "Alleggerisci il carico ed evita uscite troppo lunghe; cura postura rilassata e mobilità post-corsa."
+                    },
+                    muscolare_generico: {
+                        label: "Affaticamento / Contrattura muscolare",
+                        advice: "Elimina i lavori intensi e favorisci il recupero attivo in Zona 2."
+                    }
+                };
+                return map[zoneKey] || map.muscolare_generico;
+            }
 
-                let nextSession = null;
-                let nextWeekObj = null;
-
+            getUpcomingSessions(limitCount) {
+                let list = [];
                 for (let wIdx = this.selectedWeekIndex; wIdx < this.fullPlan.weeks.length; wIdx++) {
                     const weekObj = this.fullPlan.weeks[wIdx];
                     const startD = (wIdx === this.selectedWeekIndex) ? this.activeDayIndex + 1 : 0;
                     for (let dIdx = startD; dIdx < weekObj.days.length; dIdx++) {
                         const cand = weekObj.days[dIdx];
                         if (!cand.completed && !cand.skipped && !cand.title.includes("Gara")) {
-                            nextSession = cand;
-                            nextWeekObj = weekObj;
-                            break;
+                            list.push({ dayObj: cand, weekObj: weekObj });
+                            if (list.length >= limitCount) return list;
                         }
                     }
-                    if (nextSession) break;
+                }
+                return list;
+            }
+
+            recalculateAllWeekTotals() {
+                if (!this.fullPlan || !this.fullPlan.weeks) return;
+                this.fullPlan.weeks.forEach(w => {
+                    w.totalKm = +(w.days.reduce((acc, d) => acc + (d.skipped ? 0 : d.km), 0)).toFixed(1);
+                });
+            }
+
+            // --- COACH ADATTIVO: VALUTAZIONE STATO FISICO, INFORTUNIO MIRATO & RIENTRO GRADUALE ---
+            applyPostWorkoutAdaptation(feeling, notesText, selectedZone) {
+                const textLower = (notesText || "").toLowerCase();
+                const injuryKeywords = ["infortunio", "strappo", "stiramento", "tendinite", "fascite", "fermarmi", "stop"];
+                const painKeywords = ["dolore", "fastidio", "male", "fitta", "polpaccio", "arco", "plantare", "piede", "caviglia", "ginocchio", "schiena", "tendine"];
+                const fatigueKeywords = ["pesanti", "stanco", "stanca", "stanchezza", "affaticato", "affaticata", "esausto", "scarico", "sonno", "fatica"];
+
+                const hasInjurySignal = (feeling === "infortunio") || injuryKeywords.some(k => textLower.includes(k));
+                const hasPainSignal = !hasInjurySignal && ((feeling === "fastidio") || painKeywords.some(k => textLower.includes(k)));
+                const hasFatigueSignal = !hasInjurySignal && !hasPainSignal && ((feeling === "stanco") || fatigueKeywords.some(k => textLower.includes(k)));
+
+                if (!hasInjurySignal && !hasPainSignal && !hasFatigueSignal) {
+                    return null;
                 }
 
-                if (!nextSession) return null;
-
                 const paces = this.calculatePaces();
-                const oldKm = nextSession.km;
-                const wasQuality = nextSession.title.toLowerCase().includes("qualità") || nextSession.title.toLowerCase().includes("ripetute") || nextSession.title.toLowerCase().includes("fartlek");
+                const resolvedZone = this.detectInjuryZoneFromInputs(selectedZone, notesText);
+                const zoneInfo = this.getZoneAdvice(resolvedZone);
+
+                if (hasInjurySignal) {
+                    const upcoming = this.getUpcomingSessions(4);
+                    if (upcoming.length === 0) return null;
+
+                    // Prime 2 sedute: stop/riposo protettivo; successive 2: rientro graduale (50% e 70%)
+                    upcoming.forEach((item, idx) => {
+                        const s = item.dayObj;
+                        const origKm = s.km || 6;
+                        if (idx < 2) {
+                            s.skipped = true;
+                            s.completed = false;
+                            s.km = 0;
+                            s.title = `🛑 Stop Infortunio (${zoneInfo.label})`;
+                            s.instructions = `• Riposo assoluto programmato per recupero da infortunio (${zoneInfo.label}).\n• ${zoneInfo.advice}\n• Riprendi solo in assenza di dolore.`;
+                        } else if (idx === 2) {
+                            const gradKm = Math.max(3, +(origKm * 0.5).toFixed(1));
+                            s.skipped = false;
+                            s.km = gradKm;
+                            s.title = `🌱 Rientro Graduale Step 1 (${zoneInfo.label})`;
+                            s.instructions = `• Ripresa post-infortunio al 50% del volume (${gradKm} km) a ritmo molto facile (${paces.slow}/km).\n• ${zoneInfo.advice}\n• Se avverti anche un minimo fastidio, interrompi subito.`;
+                        } else {
+                            const gradKm = Math.max(4, +(origKm * 0.7).toFixed(1));
+                            s.skipped = false;
+                            s.km = gradKm;
+                            s.title = `🌿 Rientro Graduale Step 2 (${zoneInfo.label})`;
+                            s.instructions = `• Ripresa progressiva al 70% del volume (${gradKm} km) a ritmo aerobico controllato (${paces.slow}/km), ancora senza qualità.\n• ${zoneInfo.advice}`;
+                        }
+                    });
+
+                    this.recalculateAllWeekTotals();
+                    return `🛑 Protocollo Infortunio Attivato (${zoneInfo.label}): le prossime 2 sedute sono state messe in pausa (riposo) e le 2 successive impostate come rientro graduale al 50% e 70% del carico.`;
+                }
+
+                const upcoming = this.getUpcomingSessions(2);
+                if (upcoming.length === 0) return null;
 
                 if (hasPainSignal) {
-                    const reducedKm = Math.max(4, +(oldKm * 0.75).toFixed(1));
-                    nextSession.km = reducedKm;
-                    nextSession.title = wasQuality ? "Corsa Lenta Protettiva (Stop Qualità)" : `${nextSession.title} (Carico Ridotto -25%)`;
-                    nextSession.instructions = `• Coach AI (Prevenzione Infortuni): Carico ridotto del 25% (${oldKm} km → ${reducedKm} km) per il fastidio segnalato.\n• Mantieni ritmo facile e controllato (${paces.slow}/km). Se il fastidio aumenta, fermati e riposa.`;
-                    if (nextWeekObj) {
-                        nextWeekObj.totalKm = +(nextWeekObj.days.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
+                    const first = upcoming[0].dayObj;
+                    const oldKm = first.km;
+                    const reducedKm = Math.max(4, +(oldKm * 0.7).toFixed(1));
+                    first.km = reducedKm;
+                    first.title = `🟠 Recupero Mirato -30% (${zoneInfo.label})`;
+                    first.instructions = `• Coach AI (Tutela ${zoneInfo.label}): Volume ridotto del 30% (${oldKm} km → ${reducedKm} km) e stop ai ritmi veloci.\n• Ritmo consigliato: lento protettivo (${paces.slow}/km).\n• ${zoneInfo.advice}`;
+
+                    if (upcoming[1]) {
+                        const second = upcoming[1].dayObj;
+                        const wasQual2 = second.title.toLowerCase().includes("qualità") || second.title.toLowerCase().includes("ripetute") || second.title.toLowerCase().includes("fartlek");
+                        if (wasQual2) {
+                            second.title = `Corsa Lenta Protettiva (${zoneInfo.label})`;
+                            second.instructions = `• Coach AI: Qualità sostituita da corsa lenta controllata (${second.km} km a ${paces.slow}/km) per consolidare il recupero di ${zoneInfo.label}.`;
+                        }
                     }
-                    return `🛡️ Coach AI: Rilevato segnale di fastidio. La prossima seduta (${nextSession.day}) è stata alleggerita a ${reducedKm} km a ritmo facile per proteggerti.`;
+
+                    this.recalculateAllWeekTotals();
+                    return `🟠 Intervento Mirato (${zoneInfo.label}): la prossima seduta (${first.day}) è stata ridotta a ${reducedKm} km a ritmo lento protettivo. ${zoneInfo.advice}`;
                 }
 
                 if (hasFatigueSignal) {
-                    const reducedKm = wasQuality ? Math.max(5, +(oldKm * 0.85).toFixed(1)) : Math.max(4, +(oldKm * 0.85).toFixed(1));
-                    nextSession.km = reducedKm;
+                    const first = upcoming[0].dayObj;
+                    const oldKm = first.km;
+                    const wasQuality = first.title.toLowerCase().includes("qualità") || first.title.toLowerCase().includes("ripetute") || first.title.toLowerCase().includes("fartlek");
+                    const reducedKm = Math.max(4, +(oldKm * 0.85).toFixed(1));
+                    first.km = reducedKm;
                     if (wasQuality) {
-                        nextSession.title = "Corsa Lenta Rigenerante (Recupero Attivo)";
-                        nextSession.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${reducedKm} km) per gambe affaticate.\n• Corsa lenta rilassata a ${paces.slow}/km senza forzare i ritmi.`;
+                        first.title = "Corsa Lenta Rigenerante (Recupero Attivo)";
+                        first.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${reducedKm} km) per gambe affaticate.\n• Corsa lenta rilassata a ${paces.slow}/km senza forzare i ritmi.`;
                     } else {
-                        nextSession.title = `${nextSession.title} (Scarico Fatica -15%)`;
-                        nextSession.instructions = `• Coach AI (Gestione Fatica): Volume ridotto del 15% (${oldKm} km → ${reducedKm} km) per favorire il recupero.\n• Mantieni ritmo lento (${paces.slow}/km).`;
+                        first.title = `${first.title} (Scarico Fatica -15%)`;
+                        first.instructions = `• Coach AI (Gestione Fatica): Volume ridotto del 15% (${oldKm} km → ${reducedKm} km) per favorire il recupero.\n• Mantieni ritmo lento (${paces.slow}/km).`;
                     }
-                    if (nextWeekObj) {
-                        nextWeekObj.totalKm = +(nextWeekObj.days.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
-                    }
-                    return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${nextSession.day}) a ${reducedKm} km in chiave recupero per evitare sovraccarico.`;
+                    this.recalculateAllWeekTotals();
+                    return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${first.day}) a ${reducedKm} km in chiave recupero per evitare sovraccarico.`;
                 }
 
                 return null;
+            }
+
+            applyInjuryStopNow() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const feelingVal = document.getElementById('detail-feeling').value;
+                const zoneVal = document.getElementById('detail-injury-zone').value;
+                const notesVal = document.getElementById('detail-notes').value;
+
+                dayObj.feeling = feelingVal;
+                dayObj.injuryZone = zoneVal;
+                dayObj.notes = notesVal;
+                dayObj.skipped = true;
+                dayObj.completed = false;
+
+                const msg = this.applyPostWorkoutAdaptation("infortunio", notesVal, zoneVal);
+                this.saveData();
+                this.closeDetail();
+                this.renderDashboard();
+                if (msg) alert(msg);
             }
 
             renderDashboard() {
@@ -1648,12 +1786,16 @@
                             statusText = 'Completato';
                         } else if (dayObj.skipped) {
                             statusColor = 'bg-slate-900/50 border-slate-800 opacity-60';
-                            statusText = 'Saltato / Riposo';
+                            statusText = dayObj.title.includes('Infortunio') ? 'Stop Infortunio 🛑' : 'Saltato / Riposo';
                             textClass = 'text-slate-400 line-through';
                         } else if (dayObj.title.includes('Gara')) {
                             statusColor = 'bg-amber-950/30 border-amber-500/50';
                             statusText = 'Gara VIP ⭐';
                             textClass = 'text-amber-300 font-bold';
+                        } else if (dayObj.title.includes('Rientro Graduale')) {
+                            statusColor = 'bg-emerald-950/20 border-emerald-500/30';
+                            statusText = 'Rientro Graduale 🌱';
+                            textClass = 'text-emerald-300';
                         }
 
                         let displayDateStr = this.formatDisplayDate(dayObj.dateKey);
@@ -1691,6 +1833,8 @@
                 document.getElementById('detail-instructions').innerText = dayObj.instructions;
                 document.getElementById('detail-notes').value = dayObj.notes || "";
                 document.getElementById('detail-feeling').value = dayObj.feeling || "gestibile";
+                document.getElementById('detail-injury-zone').value = dayObj.injuryZone || "arco_piede";
+                this.handleFeelingChange();
                 
                 const badge = document.getElementById('detail-completed-badge');
                 const btnComp = document.getElementById('btn-toggle-complete');
@@ -1772,6 +1916,7 @@
                 if (newTitle !== null) dayObj.title = newTitle;
 
                 dayObj.km = parsedKm;
+                this.recalculateAllWeekTotals();
                 this.saveData();
                 this.openDetail(this.activeDayIndex);
                 this.renderDashboard();
@@ -1782,9 +1927,11 @@
                 if (this.activeDayIndex === null) return;
                 const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
                 const feelingVal = document.getElementById('detail-feeling').value;
+                const zoneVal = document.getElementById('detail-injury-zone').value;
                 const notesVal = document.getElementById('detail-notes').value;
 
                 dayObj.feeling = feelingVal;
+                dayObj.injuryZone = zoneVal;
                 dayObj.notes = notesVal;
                 dayObj.completed = !dayObj.completed;
 
@@ -1795,7 +1942,7 @@
                     dayObj.shoe = document.getElementById('detail-shoe-select').value;
                     const shoeObj = this.shoes.find(s => s.name === dayObj.shoe);
                     if (shoeObj) shoeObj.km += dayObj.km;
-                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal);
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal);
                 }
 
                 this.saveData();
@@ -1809,11 +1956,28 @@
             skipCurrentWorkout() {
                 if (this.activeDayIndex === null) return;
                 const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const feelingVal = document.getElementById('detail-feeling').value;
+                const zoneVal = document.getElementById('detail-injury-zone').value;
+                const notesVal = document.getElementById('detail-notes').value;
+
+                dayObj.feeling = feelingVal;
+                dayObj.injuryZone = zoneVal;
+                dayObj.notes = notesVal;
                 dayObj.skipped = true;
                 dayObj.completed = false;
+
+                let adaptationMsg = null;
+                if (feelingVal === 'fastidio' || feelingVal === 'infortunio' || (notesVal && notesVal.trim().length > 0)) {
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal);
+                }
+
+                this.recalculateAllWeekTotals();
                 this.saveData();
                 this.closeDetail();
                 this.renderDashboard();
+                if (adaptationMsg) {
+                    alert(adaptationMsg);
+                }
             }
 
             recordRaceAsWorkout() {
@@ -1837,6 +2001,7 @@
                     dayObj.shoe = "Nessuna Scarpa";
                 }
 
+                this.recalculateAllWeekTotals();
                 this.saveData();
                 this.closeDetail();
                 this.renderDashboard();
