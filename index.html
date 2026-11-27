@@ -281,11 +281,11 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-center">
-                        <span class="text-slate-400 text-[10px] block">Km Totali Programma</span>
+                        <span id="report-total-label" class="text-slate-400 text-[10px] block">Km Totali Programma</span>
                         <span id="report-total-km" class="text-lg font-black text-white">0 km</span>
                     </div>
                     <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-center">
-                        <span class="text-slate-400 text-[10px] block">Km Eseguiti (Storico)</span>
+                        <span id="report-done-label" class="text-slate-400 text-[10px] block">Km Eseguiti (Storico)</span>
                         <span id="report-done-km" class="text-lg font-black text-emerald-400">0 km</span>
                     </div>
                 </div>
@@ -548,7 +548,7 @@
                     <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-300">
                         <li><strong class="text-amber-300">Stanco / Gambe pesanti:</strong> alleggerisce leggermente la prossima uscita (circa -15%) e trasforma eventuali sedute di qualità in corsa lenta rigenerante.</li>
                         <li><strong class="text-orange-400">Fastidio / Dolore localizzato + Distretto:</strong> riduce la seduta successiva (circa -30%), evita ritmi veloci e applica cautela mirata in base alla zona (arco plantare/piede, polpaccio/tendine d'Achille, ginocchio, caviglia, schiena/lombare o muscolare).</li>
-                        <li><strong class="text-rose-400">Infortunio / Stop temporaneo:</strong> imposta a riposo (0 km) le prossime <strong>2 sedute</strong> e prepara <strong>2 sedute di rientro graduale</strong> (circa al 50% e al 70% del chilometraggio) a ritmo lento controllato, senza qualità.</li>
+                        <li><strong class="text-rose-400">Infortunio / Stop temporaneo:</strong> imposta a riposo (0 km) le prossime <strong>2 sedute</strong> e prepara <strong>2 sedute di rientro graduale</strong> (circa al 50% e al 70% del carico) a ritmo lento controllato, senza qualità.</li>
                         <li><strong class="text-emerald-300">Annullamento stop / ripristino:</strong> se hai attivato lo stop infortunio o una modifica per errore, puoi usare il pulsante <strong>Annulla Stop Infortunio / Ripristina Sedute</strong> nel dettaglio della sessione per tornare alle sedute precedenti senza rigenerare il piano.</li>
                         <li><strong class="text-emerald-300">Note nel diario:</strong> se scrivi termini come <em>infortunio</em>, <em>stop</em>, <em>arco plantare</em>, <em>polpaccio</em>, <em>ginocchio</em>, <em>caviglia</em> o <em>schiena</em>, l'app tiene conto anche di quanto annotato.</li>
                     </ul>
@@ -1141,6 +1141,15 @@
                 return `${m} min`;
             }
 
+            parseDurationLabelToMinutes(label) {
+                if (!label || typeof label !== 'string') return 0;
+                const hrsMatch = label.match(/(\d+)\s*h/);
+                const minsMatch = label.match(/(\d+)\s*min/);
+                const h = hrsMatch ? parseInt(hrsMatch[1], 10) : 0;
+                const m = minsMatch ? parseInt(minsMatch[1], 10) : 0;
+                return (h * 60) + m;
+            }
+
             calculatePaces() {
                 const raceType = document.getElementById('profile-race-type').value;
                 const level = document.getElementById('profile-level').value;
@@ -1161,7 +1170,6 @@
                 let racePaceSec = totalSec / distanceKm;
                 if (racePaceSec < 200) racePaceSec = 300;
 
-                // Ritmo di riferimento per prove senza tempo obiettivo esplicito (custom_km, ultra_km, ultra_time)
                 if (raceType === 'custom_km' || raceType === 'ultra_km' || raceType === 'ultra_time') {
                     let baseRef = level === 'evoluto' ? 245 : level === 'intermedio' ? 285 : 330;
                     if (age > 50) baseRef += Math.min(10, Math.round((age - 50) * 0.8));
@@ -1173,7 +1181,6 @@
                     racePaceSec = baseRef;
                 }
 
-                // Margine sul ritmo gara per il fondo lento aerobico (slowPaceSec)
                 let slowOffset = level === 'evoluto' ? 45 : level === 'intermedio' ? 52 : 60;
                 if (age > 50) slowOffset += Math.min(10, Math.round((age - 50) * 0.8));
                 if (build === 'pesante' || weight > 85) slowOffset += 7;
@@ -1185,20 +1192,15 @@
 
                 let slowPaceSec = racePaceSec + slowOffset;
 
-                // Forchette realistiche di fondo lento per livello:
-                // Principiante: 6'15" - 6'50"/km | Intermedio: 5'25" - 5'55"/km | Evoluto: 4'35" - 5'05"/km
                 const minSlowSec = level === 'evoluto' ? 275 : level === 'intermedio' ? 325 : 375;
                 const maxSlowSec = level === 'evoluto' ? 305 : level === 'intermedio' ? 355 : 410;
                 slowPaceSec = Math.min(maxSlowSec, Math.max(minSlowSec, slowPaceSec));
 
-                // Margine extra moderato per corsa a gambe pesanti / rigenerante
                 const recoveryExtraSec = level === 'evoluto' ? 12 : level === 'intermedio' ? 14 : 15;
                 const recoveryPaceSec = slowPaceSec + recoveryExtraSec;
 
-                // Medio / Ritmo soglia controllato
                 let tempoPaceSec = Math.max(210, racePaceSec + Math.round(slowOffset * 0.4));
 
-                // Ripetute e variazioni
                 let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 14 : 10;
                 let medDelta = level === 'evoluto' ? 8 : level === 'intermedio' ? 4 : 0;
 
@@ -1311,7 +1313,7 @@
                     let cKm = parseFloat(document.getElementById('profile-custom-km-input').value) || 25;
                     baseKm = Math.max(22, Math.min(36, Math.round(cKm * 1.15)));
                 } else if (raceType === 'marathon') baseKm = 32;
-                else if (isUltra) baseKm = isTimeUltra ? Math.min(42, Math.max(28, 26 + Math.round(ultraTargetHours * 1.5))) : 36;
+                else if (isUltra) baseKm = isTimeUltra ? Math.min(38, Math.max(24, 24 + Math.round(ultraTargetHours * 1.2))) : 36;
 
                 if (level === 'intermedio') baseKm += 4;
                 else if (level === 'evoluto') baseKm += 9;
@@ -1403,19 +1405,47 @@
                 } else {
                     qualityPool = [
                         {
-                            name: "Fartlek Aerobico Lungo (Cambio Passo Controllato)",
-                            calcKm: () => level === 'evoluto' ? 12.0 : level === 'intermedio' ? 10.5 : 9.0,
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2.5 km a ${p.slow}/km.\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di pendenza/ritmo.\n• Defaticamento: 1.5 km (Totale sessione: ${realKm} km).`
+                            name: "Fartlek Aerobico a Tempo (Cambio Passo Controllato)",
+                            calcKm: () => level === 'evoluto' ? 12.0 : level === 'intermedio' ? 10.5 : 8.5,
+                            calcMinutes: () => level === 'evoluto' ? 60 : level === 'intermedio' ? 58 : 55,
+                            buildDesc: (realKm, p, durLabel) => {
+                                if (isTimeUltra) {
+                                    const reps = level === 'principiante' ? 5 : 7;
+                                    const blockMin = reps * 5;
+                                    return `• Durata totale: ${durLabel} (circa ~${realKm} km indicativi).\n• Riscaldamento: 15 min di corsa facile a ${p.slow}/km.\n• Blocco centrale (${blockMin} min): ${reps} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di ritmo.\n• Defaticamento: ultimi 10-15 min sciolti a ${p.recovery}/km.`;
+                                }
+                                return `• Riscaldamento: 2.5 km a ${p.slow}/km.\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di pendenza/ritmo.\n• Defaticamento: 1.5 km (Totale sessione: ${realKm} km).`;
+                            }
                         },
                         {
-                            name: "Forza Resistente / Collinare Costante",
-                            calcKm: () => level === 'evoluto' ? 12.5 : level === 'intermedio' ? 11.0 : 9.5,
-                            buildDesc: (realKm, p) => `• Percorso ondulato o salita dolce: ${realKm} km totali mantenendo frequenza di passo regolare (170 spm circa) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Ottimo per rafforzare tendini e stabilità plantare.`
+                            name: "Forza Resistente / Collinare a Tempo",
+                            calcKm: () => level === 'evoluto' ? 12.5 : level === 'intermedio' ? 11.0 : 8.8,
+                            calcMinutes: () => level === 'evoluto' ? 65 : level === 'intermedio' ? 60 : 58,
+                            buildDesc: (realKm, p, durLabel) => {
+                                if (isTimeUltra) {
+                                    return `• Durata totale: ${durLabel} su percorso ondulato o salita dolce (circa ~${realKm} km indicativi).\n• Riscaldamento: 12 min in piano a ${p.slow}/km.\n• Blocco centrale: 36 min mantenendo cadenza regolare (circa 170 spm) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Defaticamento: 10 min facili in piano (ottimo per tendini e stabilità plantare).`;
+                                }
+                                const warm = 1.5;
+                                const cool = 1.0;
+                                const central = +(realKm - warm - cool).toFixed(1);
+                                return `• Riscaldamento: ${warm} km in piano a ${p.slow}/km.\n• Blocco centrale: ${central} km su percorso ondulato o salita dolce mantenendo frequenza di passo regolare (170 spm circa) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Defaticamento: ${cool} km lento in piano (Totale sessione: ${realKm} km).`;
+                            }
                         },
                         {
-                            name: "Progressivo di Tenuta Ultra (Back-to-Back Prep)",
-                            calcKm: () => level === 'evoluto' ? 13.0 : level === 'intermedio' ? 11.5 : 9.5,
-                            buildDesc: (realKm, p) => `• Primi ${Math.round(realKm * 0.65)} km a ritmo ultra controllato (${p.slow}/km).\n• Ultimi ${Math.max(2, Math.round(realKm * 0.35))} km a ritmo medio-sostenuto (${p.tempo}/km) per allenare la tenuta a gambe stanche.`
+                            name: "Progressivo di Tenuta Ultra a Tempo",
+                            calcKm: () => level === 'evoluto' ? 13.0 : level === 'intermedio' ? 11.5 : 9.0,
+                            calcMinutes: () => level === 'evoluto' ? 65 : level === 'intermedio' ? 60 : 55,
+                            buildDesc: (realKm, p, durLabel) => {
+                                if (isTimeUltra) {
+                                    return `• Durata totale: ${durLabel} (circa ~${realKm} km indicativi).\n• Primi 35 min: corsa aerobica molto controllata a ${p.slow}/km.\n• Successivi 15 min: progressione graduale verso ${p.tempo}/km per allenare la tenuta a gambe stanche.\n• Defaticamento: ultimi 5-10 min lenti a ${p.recovery}/km.`;
+                                }
+                                const warm = 1.5;
+                                const cool = 1.0;
+                                const work = +(realKm - warm - cool).toFixed(1);
+                                const firstPart = +(work * 0.65).toFixed(1);
+                                const secondPart = +(work - firstPart).toFixed(1);
+                                return `• Riscaldamento: ${warm} km lenti (${p.slow}/km).\n• Blocco centrale: ${firstPart} km a ritmo ultra controllato (${p.slow}/km) + ${secondPart} km a ritmo medio-sostenuto (${p.tempo}/km) per allenare la tenuta a gambe stanche.\n• Defaticamento: ${cool} km lento (Totale sessione: ${realKm} km).`;
+                            }
                         }
                     ];
                 }
@@ -1423,7 +1453,7 @@
                 let startDate = new Date(); startDate.setHours(0,0,0,0);
                 const dayNameToIndex = { 'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3, 'Venerdì': 4, 'Sabato': 5, 'Domenica': 6 };
 
-                let weeklyGrowth = isUltra ? 2.2 : isLongRoad ? 1.8 : 1.2;
+                let weeklyGrowth = isTimeUltra ? 1.0 : isUltra ? 2.0 : isLongRoad ? 1.8 : 1.2;
 
                 let weeks = [];
                 for (let w = 1; w <= weeksCount; w++) {
@@ -1437,7 +1467,7 @@
                     let longRatio = isUltra ? 0.40 : isLongRoad ? 0.35 : 0.30;
                     let maxLongCap = isUltra ? 34 : raceType === 'marathon' ? 32 : raceType === 'half' ? 21 : raceType === 'custom_km' ? 26 : 16;
                     let longSessionKm = Math.min(maxLongCap, Math.max(8, Math.round(weekKm * longRatio)));
-                    let maxInfrasettimanaleKm = Math.min(12, Math.max(6, Math.round(longSessionKm * 0.55)));
+                    let maxInfrasettimanaleKm = Math.min(11, Math.max(6, Math.round(longSessionKm * 0.55)));
 
                     let firstWeekMonday = new Date(startDate);
                     let dow = firstWeekMonday.getDay();
@@ -1456,6 +1486,8 @@
                     if (hasRaceThisWeek) {
                         weekKm *= 0.80;
                     }
+
+                    let easySlotCounter = 0;
 
                     let daysData = selectedDays.map((dayName) => {
                         let dayIndex = dayNameToIndex[dayName];
@@ -1483,10 +1515,15 @@
                             desc = `• Gara Ufficiale (${matchedRaceForDay.name} - ${raceDistLabel} km).\n• Sostituzione forzata: nessun lungo di tabella pianificato in questa data.`;
                         } else if (isLong) {
                             if (isTimeUltra) {
-                                let maxLongMinutes = Math.min(210, Math.max(75, Math.round(ultraTargetHours * 30)));
-                                let targetLongMinutes = Math.round(maxLongMinutes * (0.72 + ((w - 1) * 0.06)));
+                                let maxLongMinutes = level === 'principiante'
+                                    ? Math.min(130, Math.max(75, Math.round(ultraTargetHours * 22)))
+                                    : level === 'intermedio'
+                                        ? Math.min(165, Math.max(85, Math.round(ultraTargetHours * 26)))
+                                        : Math.min(200, Math.max(95, Math.round(ultraTargetHours * 30)));
+
+                                let targetLongMinutes = Math.round(maxLongMinutes * (0.72 + ((w - 1) * 0.05)));
                                 if (isDeloadWeek) targetLongMinutes = Math.round(targetLongMinutes * 0.80);
-                                if (isTaperWeek) targetLongMinutes = Math.min(90, Math.round(targetLongMinutes * 0.65));
+                                if (isTaperWeek) targetLongMinutes = Math.min(85, Math.round(targetLongMinutes * 0.65));
                                 targetLongMinutes = Math.min(maxLongMinutes, Math.max(60, targetLongMinutes));
 
                                 durationLabel = this.formatDurationMinutes(targetLongMinutes);
@@ -1494,10 +1531,10 @@
 
                                 if (isTaperWeek) {
                                     title = `Lungo a Tempo di Rifinitura (${durationLabel})`;
-                                    desc = `• Durata principale: ${durationLabel} a ritmo lento controllato (${paces.slow}/km), con ultimi 10' sciolti (km indicativi: ~${sessionKm} km).\n• Spunto indicativo (non obbligatorio): eventuale alternanza 9' corsa + 1' camminata solo se utile a sciogliere le gambe.`;
+                                    desc = `• Durata principale: ${durationLabel} a ritmo lento controllato (${paces.slow}/km), con ultimi 10 min molto sciolti (stima indicativa: ~${sessionKm} km).\n• Spunto indicativo (non obbligatorio): eventuale alternanza 9' corsa + 1' camminata solo se utile a sciogliere le gambe.`;
                                 } else {
                                     title = `Lungo a Tempo (${durationLabel})`;
-                                    desc = `• Durata principale: ${durationLabel} di corsa aerobica controllata a ${paces.slow}/km (km indicativi: ~${sessionKm} km, non vincolanti).\n• Spunto indicativo (non obbligatorio): se ti fa comodo o senti il bisogno di rifiatare, puoi alternare circa 9' di corsa e 1' di camminata attiva o agganciarti ai ristori.`;
+                                    desc = `• Durata principale: ${durationLabel} di corsa aerobica controllata a ${paces.slow}/km (stima indicativa: ~${sessionKm} km, non vincolanti).\n• Spunto indicativo (non obbligatorio): se ti fa comodo o senti il bisogno di rifiatare, puoi alternare circa 9' di corsa e 1' di camminata attiva o agganciarti ai ristori.`;
                                 }
                             } else {
                                 sessionKm = longSessionKm;
@@ -1514,21 +1551,55 @@
                             }
                         } else if (isQuality) {
                             let qWorkout = qualityPool[(w - 1) % qualityPool.length];
-                            sessionKm = isTaperWeek ? Math.max(5, Math.round(qWorkout.calcKm() * 0.75)) : qWorkout.calcKm();
-                            title = (hasRaceThisWeek || isTaperWeek) ? `Qualità (Richiamo Brillantezza): ${qWorkout.name}` : `Qualità: ${qWorkout.name}`;
-                            desc = qWorkout.buildDesc(sessionKm, paces);
+                            if (isTimeUltra && typeof qWorkout.calcMinutes === 'function') {
+                                let targetQMinutes = qWorkout.calcMinutes();
+                                if (isDeloadWeek) targetQMinutes = Math.round(targetQMinutes * 0.85);
+                                if (isTaperWeek) targetQMinutes = Math.max(35, Math.round(targetQMinutes * 0.72));
+                                durationLabel = this.formatDurationMinutes(targetQMinutes);
+                                sessionKm = +((targetQMinutes * 60) / slowPaceSec).toFixed(1);
+                                title = (hasRaceThisWeek || isTaperWeek) ? `Qualità a Tempo (Richiamo): ${qWorkout.name}` : `Qualità a Tempo: ${qWorkout.name}`;
+                                desc = qWorkout.buildDesc(sessionKm, paces, durationLabel);
+                            } else {
+                                sessionKm = isTaperWeek ? Math.max(5, Math.round(qWorkout.calcKm() * 0.75)) : qWorkout.calcKm();
+                                title = (hasRaceThisWeek || isTaperWeek) ? `Qualità (Richiamo Brillantezza): ${qWorkout.name}` : `Qualità: ${qWorkout.name}`;
+                                desc = qWorkout.buildDesc(sessionKm, paces);
+                            }
                             if (this.shoes.some(s => s.category && s.category.includes('Veloci'))) {
                                 defaultShoe = this.shoes.find(s => s.category && s.category.includes('Veloci')).name;
                             }
                         } else {
-                            sessionKm = Math.min(sessionKm, maxInfrasettimanaleKm);
-                            sessionKm = Math.max(5, sessionKm);
-                            if (isDeloadWeek || isTaperWeek) {
-                                title = "Corsa Rigenerante (Recupero Facile)";
-                                desc = `• Riscaldamento: 10 min camminata o avvio molto dolce.\n• Corsa Rigenerante: ${sessionKm} km sciolti a ${paces.recovery}/km (ben sotto soglia, respiro facile).\n• Defaticamento: 5 min allungamento.`;
+                            easySlotCounter++;
+                            if (isTimeUltra) {
+                                let baseEasyMinutes = level === 'principiante' ? 45 : level === 'intermedio' ? 50 : 55;
+                                let progressMin = Math.min(18, Math.round((w - 1) * 1.5));
+                                let easyMinutes = baseEasyMinutes + progressMin + (easySlotCounter > 1 ? 5 : 0);
+                                if (isDeloadWeek) easyMinutes = Math.round(easyMinutes * 0.82);
+                                if (isTaperWeek) easyMinutes = Math.max(35, Math.round(easyMinutes * 0.75));
+                                easyMinutes = Math.min(70, Math.max(35, easyMinutes));
+
+                                durationLabel = this.formatDurationMinutes(easyMinutes);
+                                sessionKm = +((easyMinutes * 60) / slowPaceSec).toFixed(1);
+
+                                if (isDeloadWeek || isTaperWeek) {
+                                    title = `Corsa Rigenerante a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} sciolti a ${paces.recovery}/km (respiro facile, stima indicativa: ~${sessionKm} km).\n• Avvio con 5-10 min di camminata o corsa molto dolce e 5 min di mobilità finale.`;
+                                } else if (easySlotCounter > 1) {
+                                    title = `Fondo Lento Aerobico a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti; stima: ~${sessionKm} km).\n• Cura postura rilassata e appoggio naturale, con 5 min di allungamento finale.`;
+                                } else {
+                                    title = `Corsa Lenta Aerobica a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} a ritmo aerobico costante (${paces.slow}/km, o ${paces.recovery}/km a gambe pesanti; stima: ~${sessionKm} km).\n• Riscaldamento graduale nei primi 10 min e defaticamento leggero al termine.`;
+                                }
                             } else {
-                                title = "Corsa Lenta / Fondo Lento Aerobico";
-                                desc = `• Riscaldamento: 10 min camminata.\n• Fondo Lento: ${sessionKm} km a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti).\n• Defaticamento: 5 min allungamento.`;
+                                sessionKm = Math.min(sessionKm, maxInfrasettimanaleKm);
+                                sessionKm = Math.max(5, sessionKm);
+                                if (isDeloadWeek || isTaperWeek) {
+                                    title = "Corsa Rigenerante (Recupero Facile)";
+                                    desc = `• Riscaldamento: 10 min camminata o avvio molto dolce.\n• Corsa Rigenerante: ${sessionKm} km sciolti a ${paces.recovery}/km (ben sotto soglia, respiro facile).\n• Defaticamento: 5 min allungamento.`;
+                                } else {
+                                    title = "Corsa Lenta / Fondo Lento Aerobico";
+                                    desc = `• Riscaldamento: 10 min camminata.\n• Fondo Lento: ${sessionKm} km a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti).\n• Defaticamento: 5 min allungamento.`;
+                                }
                             }
                         }
 
@@ -1536,7 +1607,8 @@
                     });
 
                     let actualWeekKm = +(daysData.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
-                    weeks.push({ weekNumber: w, totalKm: actualWeekKm, days: daysData });
+                    let actualWeekMinutes = daysData.reduce((acc, d) => acc + this.parseDurationLabelToMinutes(d.durationLabel), 0);
+                    weeks.push({ weekNumber: w, totalKm: actualWeekKm, totalMinutes: actualWeekMinutes, days: daysData });
                 }
 
                 this.fullPlan = { weeks: weeks };
@@ -1579,7 +1651,7 @@
                     },
                     ginocchio: {
                         label: "Ginocchio",
-                        advice: "Riduci il chilometraggio complessivo ed evita discese o lunghi impegnativi finché non scompare il fastidio."
+                        advice: "Riduci il carico complessivo ed evita discese o lunghi impegnativi finché non scompare il fastidio."
                     },
                     caviglia: {
                         label: "Caviglia",
@@ -1617,6 +1689,7 @@
                 if (!this.fullPlan || !this.fullPlan.weeks) return;
                 this.fullPlan.weeks.forEach(w => {
                     w.totalKm = +(w.days.reduce((acc, d) => acc + (d.skipped ? 0 : d.km), 0)).toFixed(1);
+                    w.totalMinutes = w.days.reduce((acc, d) => acc + (d.skipped ? 0 : this.parseDurationLabelToMinutes(d.durationLabel)), 0);
                 });
             }
 
@@ -1751,6 +1824,7 @@
                     upcoming.forEach((item, idx) => {
                         const s = item.dayObj;
                         const origKm = s.km || 6;
+                        const origMins = this.parseDurationLabelToMinutes(s.durationLabel);
                         if (idx < 2) {
                             s.skipped = true;
                             s.completed = false;
@@ -1762,16 +1836,18 @@
                             const gradKm = Math.max(3, +(origKm * 0.5).toFixed(1));
                             s.skipped = false;
                             s.km = gradKm;
-                            s.durationLabel = null;
+                            s.durationLabel = origMins > 0 ? this.formatDurationMinutes(Math.max(25, Math.round(origMins * 0.5))) : null;
+                            const targetLabel = s.durationLabel ? `${s.durationLabel} (~${gradKm} km indic.)` : `${gradKm} km`;
                             s.title = `🌱 Rientro Graduale Step 1 (${zoneInfo.label})`;
-                            s.instructions = `• Ripresa post-infortunio al 50% del volume (${gradKm} km) a ritmo rigenerante molto facile (${paces.recovery}/km).\n• ${zoneInfo.advice}\n• Se avverti anche un minimo fastidio, interrompi subito.`;
+                            s.instructions = `• Ripresa post-infortunio al 50% (${targetLabel}) a ritmo rigenerante molto facile (${paces.recovery}/km).\n• ${zoneInfo.advice}\n• Se avverti anche un minimo fastidio, interrompi subito.`;
                         } else {
                             const gradKm = Math.max(4, +(origKm * 0.7).toFixed(1));
                             s.skipped = false;
                             s.km = gradKm;
-                            s.durationLabel = null;
+                            s.durationLabel = origMins > 0 ? this.formatDurationMinutes(Math.max(35, Math.round(origMins * 0.7))) : null;
+                            const targetLabel = s.durationLabel ? `${s.durationLabel} (~${gradKm} km indic.)` : `${gradKm} km`;
                             s.title = `🌿 Rientro Graduale Step 2 (${zoneInfo.label})`;
-                            s.instructions = `• Ripresa progressiva al 70% del volume (${gradKm} km) a ritmo aerobico controllato (${paces.slow}/km), ancora senza qualità.\n• ${zoneInfo.advice}`;
+                            s.instructions = `• Ripresa progressiva al 70% (${targetLabel}) a ritmo aerobico controllato (${paces.slow}/km), ancora senza qualità.\n• ${zoneInfo.advice}`;
                         }
                     });
 
@@ -1790,25 +1866,25 @@
                     const reducedKm = Math.max(4, +(oldKm * 0.7).toFixed(1));
                     first.km = reducedKm;
                     if (first.durationLabel) {
-                        const minsMatch = first.durationLabel.match(/(\d+)\s*min/);
-                        const hrsMatch = first.durationLabel.match(/(\d+)h/);
-                        const curMins = ((hrsMatch ? parseInt(hrsMatch[1], 10) * 60 : 0) + (minsMatch ? parseInt(minsMatch[1], 10) : 0));
+                        const curMins = this.parseDurationLabelToMinutes(first.durationLabel);
                         if (curMins > 0) first.durationLabel = this.formatDurationMinutes(Math.round(curMins * 0.7));
                     }
+                    const targetText = first.durationLabel ? `${first.durationLabel} (~${reducedKm} km indic.)` : `${oldKm} km → ${reducedKm} km`;
                     first.title = `🟠 Recupero Mirato -30% (${zoneInfo.label})`;
-                    first.instructions = `• Coach AI (Tutela ${zoneInfo.label}): Volume ridotto del 30% (${oldKm} km → ${reducedKm} km) e stop ai ritmi veloci.\n• Ritmo consigliato: rigenerante protettivo (${paces.recovery}/km).\n• ${zoneInfo.advice}`;
+                    first.instructions = `• Coach AI (Tutela ${zoneInfo.label}): Carico ridotto del 30% (${targetText}) e stop ai ritmi veloci.\n• Ritmo consigliato: rigenerante protettivo (${paces.recovery}/km).\n• ${zoneInfo.advice}`;
 
                     if (upcoming[1]) {
                         const second = upcoming[1].dayObj;
                         const wasQual2 = second.title.toLowerCase().includes("qualità") || second.title.toLowerCase().includes("ripetute") || second.title.toLowerCase().includes("fartlek");
                         if (wasQual2) {
+                            const secTarget = second.durationLabel ? `${second.durationLabel} (~${second.km} km indic.)` : `${second.km} km`;
                             second.title = `Corsa Rigenerante Protettiva (${zoneInfo.label})`;
-                            second.instructions = `• Coach AI: Qualità sostituita da corsa rigenerante controllata (${second.km} km a ${paces.recovery}/km) per consolidare il recupero di ${zoneInfo.label}.`;
+                            second.instructions = `• Coach AI: Qualità sostituita da corsa rigenerante controllata (${secTarget} a ${paces.recovery}/km) per consolidare il recupero di ${zoneInfo.label}.`;
                         }
                     }
 
                     this.recalculateAllWeekTotals();
-                    return `🟠 Intervento Mirato (${zoneInfo.label}): la prossima seduta (${first.day}) è stata ridotta a ${reducedKm} km a ritmo rigenerante protettivo. ${zoneInfo.advice}`;
+                    return `🟠 Intervento Mirato (${zoneInfo.label}): la prossima seduta (${first.day}) è stata ridotta a ${first.durationLabel || reducedKm + ' km'} a ritmo rigenerante protettivo. ${zoneInfo.advice}`;
                 }
 
                 if (hasFatigueSignal) {
@@ -1818,20 +1894,19 @@
                     const reducedKm = Math.max(4, +(oldKm * 0.85).toFixed(1));
                     first.km = reducedKm;
                     if (first.durationLabel) {
-                        const minsMatch = first.durationLabel.match(/(\d+)\s*min/);
-                        const hrsMatch = first.durationLabel.match(/(\d+)h/);
-                        const curMins = ((hrsMatch ? parseInt(hrsMatch[1], 10) * 60 : 0) + (minsMatch ? parseInt(minsMatch[1], 10) : 0));
+                        const curMins = this.parseDurationLabelToMinutes(first.durationLabel);
                         if (curMins > 0) first.durationLabel = this.formatDurationMinutes(Math.round(curMins * 0.85));
                     }
+                    const targetText = first.durationLabel ? `${first.durationLabel} (~${reducedKm} km indic.)` : `${reducedKm} km`;
                     if (wasQuality) {
                         first.title = "Corsa Rigenerante (Recupero Attivo)";
-                        first.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${reducedKm} km) per gambe affaticate.\n• Corsa rigenerante sciolta a ${paces.recovery}/km senza forzare i ritmi.`;
+                        first.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${targetText}) per gambe affaticate.\n• Corsa rigenerante sciolta a ${paces.recovery}/km senza forzare i ritmi.`;
                     } else {
                         first.title = `${first.title} (Scarico Fatica -15%)`;
-                        first.instructions = `• Coach AI (Gestione Fatica): Volume ridotto del 15% (${oldKm} km → ${reducedKm} km) per favorire il recupero.\n• Mantieni ritmo rigenerante (${paces.recovery}/km).`;
+                        first.instructions = `• Coach AI (Gestione Fatica): Carico ridotto del 15% (${targetText}) per favorire il recupero.\n• Mantieni ritmo rigenerante (${paces.recovery}/km).`;
                     }
                     this.recalculateAllWeekTotals();
-                    return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${first.day}) a ${reducedKm} km in chiave recupero per evitare sovraccarico.`;
+                    return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${first.day}) a ${first.durationLabel || reducedKm + ' km'} in chiave recupero per evitare sovraccarico.`;
                 }
 
                 return null;
@@ -1858,6 +1933,7 @@
             }
 
             renderDashboard() {
+                const isTimePlan = (this.profile && this.profile.raceType === 'ultra_time');
                 document.getElementById('user-display').innerText = `${this.profile.raceType ? this.profile.raceType.toUpperCase() : 'ATLETA'} - ${this.profile.age || ''} anni`;
                 document.getElementById('dashboard-avatar').src = this.avatarUrl;
 
@@ -1886,17 +1962,40 @@
                 }
 
                 let totalPlanKm = 0, doneKm = 0;
+                let totalPlanMins = 0, doneMins = 0;
                 if (this.fullPlan && this.fullPlan.weeks) {
-                    this.fullPlan.weeks.forEach(w => w.days.forEach(d => { if (!d.skipped) totalPlanKm += d.km; if (d.completed) doneKm += d.km; }));
+                    this.fullPlan.weeks.forEach(w => w.days.forEach(d => {
+                        const mins = this.parseDurationLabelToMinutes(d.durationLabel);
+                        if (!d.skipped) {
+                            totalPlanKm += d.km;
+                            totalPlanMins += mins;
+                        }
+                        if (d.completed) {
+                            doneKm += d.km;
+                            doneMins += mins;
+                        }
+                    }));
                 }
                 totalPlanKm = Math.round(totalPlanKm * 10) / 10;
                 doneKm = Math.round(doneKm * 10) / 10;
 
-                document.getElementById('report-total-km').innerText = `${totalPlanKm} km`;
-                document.getElementById('report-done-km').innerText = `${doneKm} km`;
-                document.getElementById('dashboard-stats-history').innerText = `Storico: ${doneKm} km`;
+                if (isTimePlan && totalPlanMins > 0) {
+                    document.getElementById('report-total-label').innerText = "Tempo Totale Programma";
+                    document.getElementById('report-done-label').innerText = "Tempo Eseguito (Storico)";
+                    document.getElementById('report-total-km').innerText = this.formatDurationMinutes(totalPlanMins);
+                    document.getElementById('report-done-km').innerText = doneMins > 0 ? this.formatDurationMinutes(doneMins) : "0 min";
+                    document.getElementById('dashboard-stats-history').innerText = `Storico: ${doneMins > 0 ? this.formatDurationMinutes(doneMins) : '0 min'} (~${doneKm} km)`;
+                } else {
+                    document.getElementById('report-total-label').innerText = "Km Totali Programma";
+                    document.getElementById('report-done-label').innerText = "Km Eseguiti (Storico)";
+                    document.getElementById('report-total-km').innerText = `${totalPlanKm} km`;
+                    document.getElementById('report-done-km').innerText = `${doneKm} km`;
+                    document.getElementById('dashboard-stats-history').innerText = `Storico: ${doneKm} km`;
+                }
 
-                let percent = totalPlanKm > 0 ? Math.min(100, Math.round((doneKm / totalPlanKm) * 100)) : 0;
+                let percent = (isTimePlan && totalPlanMins > 0)
+                    ? Math.min(100, Math.round((doneMins / totalPlanMins) * 100))
+                    : (totalPlanKm > 0 ? Math.min(100, Math.round((doneKm / totalPlanKm) * 100)) : 0);
                 document.getElementById('progress-bar-fill').style.width = `${percent}%`;
                 document.getElementById('progress-percent-text').innerText = `${percent}%`;
 
@@ -2024,26 +2123,26 @@
                     let planHtml = `<div class="space-y-1.5 font-medium">`;
 
                     if (!isUltraOrLong) {
-                        planHtml += `<p class="text-emerald-300 font-bold border-b border-emerald-500/20 pb-1">💧 Ristori & Gel Essential (${kmTot} km):</p>`;
+                        planHtml += `<p class="text-emerald-300 font-bold border-b border-emerald-500/20 pb-1">💧 Ristori & Gel Essential (~${kmTot} km):</p>`;
                         if (kmTot >= 14 && kmTot <= 22) {
-                            planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>📍 <strong>Km 10-12</strong>:</span> <span class="text-emerald-300">1 Gel Energetico + Acqua al ristoro 💧</span></div>`;
+                            planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>📍 <strong>Dopo ~60-75 min (Km 10-12)</strong>:</span> <span class="text-emerald-300">1 Gel Energetico + Acqua al ristoro 💧</span></div>`;
                         } else if (kmTot < 14) {
                             planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>📍 <strong>Gestione</strong>:</span> <span class="text-emerald-300">Idratazione standard e acqua al bisogno 💧</span></div>`;
                         }
-                        planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>🏁 <strong>Arrivo (${kmTot} km)</strong>:</span> <span class="text-emerald-400 font-bold">Reintegro idrico finale!</span></div>`;
+                        planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>🏁 <strong>Fine seduta</strong>:</span> <span class="text-emerald-400 font-bold">Reintegro idrico finale!</span></div>`;
                     } else {
                         let stepKm = kmTot > 30 ? 10 : 7;
-                        planHtml += `<p class="text-amber-300 font-bold border-b border-amber-500/20 pb-1">⏱️ Tabella di Marcia Avanzata Dolce/Salato (${kmTot} km):</p>`;
+                        planHtml += `<p class="text-amber-300 font-bold border-b border-amber-500/20 pb-1">⏱️ Tabella di Marcia Avanzata Dolce/Salato (~${kmTot} km):</p>`;
 
                         for (let k = stepKm; k < kmTot; k += stepKm) {
                             let isSecondHalf = k >= (kmTot * 0.45);
                             if (!isSecondHalf) {
-                                planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>📍 <strong>Km ${k}</strong>:</span> <span class="text-emerald-300">Gel Energetico / Snack Dolce + Acqua 💧</span></div>`;
+                                planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>📍 <strong>Circa Km ${k}</strong>:</span> <span class="text-emerald-300">Gel Energetico / Snack Dolce + Acqua 💧</span></div>`;
                             } else {
-                                planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>📍 <strong>Km ${k}</strong>:</span> <span class="text-amber-200">Cibo Salato (panino/gallette) + Sali 🧂</span></div>`;
+                                planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>📍 <strong>Circa Km ${k}</strong>:</span> <span class="text-amber-200">Cibo Salato (panino/gallette) + Sali 🧂</span></div>`;
                             }
                         }
-                        planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>🏁 <strong>Arrivo (${kmTot} km)</strong>:</span> <span class="text-amber-400 font-bold">Recupero finale e reidratazione!</span></div>`;
+                        planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>🏁 <strong>Fine seduta</strong>:</span> <span class="text-amber-400 font-bold">Recupero finale e reidratazione!</span></div>`;
                     }
 
                     planHtml += `</div>`;
@@ -2070,15 +2169,17 @@
             editCurrentWorkout() {
                 if (this.activeDayIndex === null) return;
                 const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
-                let newKm = prompt("Modifica i chilometri indicativi per questa seduta:", dayObj.km);
+
+                if (dayObj.durationLabel) {
+                    let newDur = prompt("Modifica la durata a tempo (es. 1h 45min o 55 min):", dayObj.durationLabel);
+                    if (newDur === null) return;
+                    if (newDur.trim() !== "") dayObj.durationLabel = newDur.trim();
+                }
+
+                let newKm = prompt("Modifica i chilometri (o stima indicativa km) per questa seduta:", dayObj.km);
                 if (newKm === null) return;
                 let parsedKm = parseFloat(newKm);
                 if (isNaN(parsedKm) || parsedKm < 0) { alert("Valore non valido."); return; }
-
-                if (dayObj.durationLabel) {
-                    let newDur = prompt("Modifica la durata a tempo (es. 1h 45min o 90 min), oppure lascia così:", dayObj.durationLabel);
-                    if (newDur !== null && newDur.trim() !== "") dayObj.durationLabel = newDur.trim();
-                }
 
                 let newTitle = prompt("Modifica la descrizione o il titolo dell'allenamento:", dayObj.title);
                 if (newTitle !== null) dayObj.title = newTitle;
@@ -2371,6 +2472,7 @@
                 if (!this.isUserVip()) { alert("⭐ L'esportazione PDF richiede un account VIP o un periodo di prova attivo."); return; }
                 if (!this.fullPlan || !this.fullPlan.weeks) { alert("Nessun programma da esportare."); return; }
 
+                const isTimePlan = (this.profile && this.profile.raceType === 'ultra_time');
                 const container = document.createElement('div');
                 container.style.padding = "20px";
                 container.style.fontFamily = "Arial, sans-serif";
@@ -2387,9 +2489,13 @@
                 `;
 
                 this.fullPlan.weeks.forEach(w => {
+                    const weekMins = w.days.reduce((acc, d) => acc + (d.skipped ? 0 : this.parseDurationLabelToMinutes(d.durationLabel)), 0);
+                    const weekHeaderMetric = (isTimePlan && weekMins > 0)
+                        ? `Durata Totale: ${this.formatDurationMinutes(weekMins)} (~${w.totalKm} km indic.)`
+                        : `Km Totali: ${w.totalKm} km`;
                     htmlContent += `
                         <div style="margin-bottom: 18px; page-break-inside: avoid;">
-                            <h3 style="background: #e2e8f0; color: #0f172a; padding: 6px 10px; font-size: 13px; margin: 0 0 6px 0; border-radius: 3px; border-left: 4px solid #059669;">Settimana ${w.weekNumber} (Km Totali: ${w.totalKm} km)</h3>
+                            <h3 style="background: #e2e8f0; color: #0f172a; padding: 6px 10px; font-size: 13px; margin: 0 0 6px 0; border-radius: 3px; border-left: 4px solid #059669;">Settimana ${w.weekNumber} (${weekHeaderMetric})</h3>
                             <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
                                 <thead>
                                     <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1;">
@@ -2440,7 +2546,7 @@
             exportCompleteExcel() {
                 if (!this.isUserVip()) { alert("⭐ L'esportazione Excel richiede un account VIP o un periodo di prova attivo."); return; }
                 let rows = [];
-                this.fullPlan.weeks.forEach(w => w.days.forEach(d => rows.push({ Settimana: w.weekNumber, Giorno: d.day, Data: d.dateKey || '', Allenamento: d.title, Durata: d.durationLabel || '', Km: d.km, Scarpa: d.shoe })));
+                this.fullPlan.weeks.forEach(w => w.days.forEach(d => rows.push({ Settimana: w.weekNumber, Giorno: d.day, Data: d.dateKey || '', Allenamento: d.title, Durata: d.durationLabel || '', Km_Indicativi: d.km, Scarpa: d.shoe })));
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Allenamenti");
                 XLSX.writeFile(wb, "Running_Coach_Pro_Report.xlsx");
