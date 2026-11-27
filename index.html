@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -1199,29 +1199,115 @@
                 const recoveryExtraSec = level === 'evoluto' ? 12 : level === 'intermedio' ? 14 : 15;
                 const recoveryPaceSec = slowPaceSec + recoveryExtraSec;
 
-                let tempoPaceSec = Math.max(210, racePaceSec + Math.round(slowOffset * 0.4));
-
-                let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 14 : 10;
-                let medDelta = level === 'evoluto' ? 8 : level === 'intermedio' ? 4 : 0;
-
-                if (raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    fastDelta = Math.max(6, fastDelta - 5);
-                    medDelta = Math.max(0, medDelta - 4);
-                }
-
-                let intervalFastSec = Math.max(200, racePaceSec - fastDelta);
-                let intervalMediumSec = Math.max(215, racePaceSec - medDelta);
+                // Gerarchia garantita: tempo, race e intervalFast sono SEMPRE più veloci di slowPaceSec
+                let tempoPaceSec = Math.min(slowPaceSec - 18, Math.max(210, racePaceSec + Math.round(slowOffset * 0.35)));
+                let raceTargetSec = Math.min(tempoPaceSec - 10, Math.max(200, Math.min(racePaceSec, slowPaceSec - 28)));
+                let intervalFastSec = Math.min(raceTargetSec - 10, Math.max(195, raceTargetSec - (level === 'evoluto' ? 16 : level === 'intermedio' ? 12 : 10)));
+                let intervalMediumSec = Math.min(tempoPaceSec - 5, Math.max(205, Math.round((tempoPaceSec + raceTargetSec) / 2)));
                 let intervalRecSec = slowPaceSec + 10;
 
                 return {
                     slow: this.formatSecondsToPace(slowPaceSec),
                     recovery: this.formatSecondsToPace(recoveryPaceSec),
                     tempo: this.formatSecondsToPace(tempoPaceSec),
-                    race: this.formatSecondsToPace(racePaceSec),
+                    race: this.formatSecondsToPace(raceTargetSec),
                     intervalFast: this.formatSecondsToPace(intervalFastSec),
                     intervalMedium: this.formatSecondsToPace(intervalMediumSec),
                     intervalRec: this.formatSecondsToPace(intervalRecSec)
                 };
+            }
+
+            getRaceCalibration(raceType, level, weeksCount, customTargetKm = 25, ultraTargetHours = 6) {
+                const wTotal = Math.max(4, parseInt(weeksCount, 10) || 6);
+                const lvl = ['principiante', 'intermedio', 'evoluto'].includes(level) ? level : 'principiante';
+
+                const configs = {
+                    '5k': {
+                        startLongKm: lvl === 'principiante' ? 8 : lvl === 'intermedio' ? 10 : 12,
+                        peakLongKm: lvl === 'principiante' ? 12 : lvl === 'intermedio' ? 15 : 18,
+                        baseWeekKm: lvl === 'principiante' ? 20 : lvl === 'intermedio' ? 28 : 38,
+                        maxMidKm: lvl === 'principiante' ? 7 : lvl === 'intermedio' ? 9 : 11
+                    },
+                    '10k': {
+                        startLongKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14,
+                        peakLongKm: lvl === 'principiante' ? 15 : lvl === 'intermedio' ? 18 : 22,
+                        baseWeekKm: lvl === 'principiante' ? 22 : lvl === 'intermedio' ? 32 : 44,
+                        maxMidKm: lvl === 'principiante' ? 8 : lvl === 'intermedio' ? 10 : 12
+                    },
+                    'half': {
+                        startLongKm: lvl === 'principiante' ? 11 : lvl === 'intermedio' ? 13 : 16,
+                        peakLongKm: lvl === 'principiante' ? 18 : lvl === 'intermedio' ? 21 : 24,
+                        baseWeekKm: lvl === 'principiante' ? 26 : lvl === 'intermedio' ? 36 : 48,
+                        maxMidKm: lvl === 'principiante' ? 9 : lvl === 'intermedio' ? 11 : 13
+                    },
+                    'marathon': {
+                        startLongKm: lvl === 'principiante' ? 13 : lvl === 'intermedio' ? 16 : 19,
+                        peakLongKm: lvl === 'principiante' ? 25 : lvl === 'intermedio' ? 28 : 31,
+                        baseWeekKm: lvl === 'principiante' ? 28 : lvl === 'intermedio' ? 38 : 50,
+                        maxMidKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14
+                    },
+                    'custom_km': {
+                        startLongKm: Math.min(24, Math.max(8, Math.round((customTargetKm || 25) * 0.35))),
+                        peakLongKm: Math.min(30, Math.max(12, Math.round((customTargetKm || 25) * 0.65))),
+                        baseWeekKm: lvl === 'principiante' ? 26 : lvl === 'intermedio' ? 36 : 48,
+                        maxMidKm: lvl === 'principiante' ? 9 : lvl === 'intermedio' ? 11 : 13
+                    },
+                    'ultra_km': {
+                        startLongKm: lvl === 'principiante' ? 15 : lvl === 'intermedio' ? 18 : 22,
+                        peakLongKm: lvl === 'principiante' ? 26 : lvl === 'intermedio' ? 30 : 35,
+                        baseWeekKm: lvl === 'principiante' ? 30 : lvl === 'intermedio' ? 40 : 52,
+                        maxMidKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14
+                    },
+                    'ultra_time': {
+                        isTimeBased: true,
+                        startLongMin: lvl === 'principiante' ? 90 : lvl === 'intermedio' ? 105 : 120,
+                        peakLongMin: lvl === 'principiante' ? Math.min(130, Math.max(95, Math.round((ultraTargetHours || 6) * 21))) : lvl === 'intermedio' ? Math.min(165, Math.max(115, Math.round((ultraTargetHours || 6) * 25))) : Math.min(200, Math.max(130, Math.round((ultraTargetHours || 6) * 29))),
+                        baseWeekKm: lvl === 'principiante' ? 28 : lvl === 'intermedio' ? 38 : 50,
+                        maxMidKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14
+                    }
+                };
+
+                const cfg = configs[raceType] || configs['10k'];
+                return {
+                    ...cfg,
+                    raceType,
+                    level: lvl,
+                    weeksCount: wTotal
+                };
+            }
+
+            getLongTargetForWeek(cal, weekIndex, isDeloadWeek, isTaperWeek, slowPaceSec) {
+                const { weeksCount, startLongKm, peakLongKm, isTimeBased, startLongMin, peakLongMin } = cal;
+                const buildWeeks = Math.max(1, weeksCount - (weeksCount >= 6 ? 1 : 0));
+                const progress = Math.min(1, weekIndex / Math.max(1, buildWeeks - 1));
+                const deloadFactor = (!isTaperWeek && isDeloadWeek) ? 0.8 : 1;
+
+                if (isTimeBased) {
+                    if (isTaperWeek) {
+                        const taperMin = Math.max(60, Math.min(90, Math.round(peakLongMin * 0.62)));
+                        return {
+                            minutes: taperMin,
+                            km: +((taperMin * 60) / slowPaceSec).toFixed(1),
+                            label: this.formatDurationMinutes(taperMin)
+                        };
+                    }
+                    const rawMin = startLongMin + (peakLongMin - startLongMin) * progress;
+                    const mins = Math.min(peakLongMin, Math.max(60, Math.round((rawMin * deloadFactor) / 5) * 5));
+                    return {
+                        minutes: mins,
+                        km: +((mins * 60) / slowPaceSec).toFixed(1),
+                        label: this.formatDurationMinutes(mins)
+                    };
+                }
+
+                if (isTaperWeek) {
+                    const taperKm = Math.max(8, Math.round(peakLongKm * 0.62));
+                    return { km: taperKm, label: `${taperKm} km` };
+                }
+
+                const rawKm = startLongKm + (peakLongKm - startLongKm) * progress;
+                const km = Math.min(peakLongKm, Math.max(6, Math.round(rawKm * deloadFactor)));
+                return { km, label: `${km} km` };
             }
 
             formatDateKey(d) {
@@ -1290,6 +1376,7 @@
                 const weight = parseFloat(document.getElementById('profile-weight').value) || 70;
                 const build = document.getElementById('profile-build').value;
                 const level = document.getElementById('profile-level').value;
+                const customTargetKm = parseFloat(document.getElementById('profile-custom-km-input').value) || 25;
 
                 let isTimeUltra = (raceType === 'ultra_time');
                 let isUltra = (raceType === 'ultra_km' || isTimeUltra);
@@ -1305,24 +1392,14 @@
                     }
                 }
 
-                let baseKm = 20;
-                if (raceType === '5k') baseKm = 18;
-                else if (raceType === '10k') baseKm = 22;
-                else if (raceType === 'half') baseKm = 27;
-                else if (raceType === 'custom_km') {
-                    let cKm = parseFloat(document.getElementById('profile-custom-km-input').value) || 25;
-                    baseKm = Math.max(22, Math.min(36, Math.round(cKm * 1.15)));
-                } else if (raceType === 'marathon') baseKm = 32;
-                else if (isUltra) baseKm = isTimeUltra ? Math.min(38, Math.max(24, 24 + Math.round(ultraTargetHours * 1.2))) : 36;
+                const cal = this.getRaceCalibration(raceType, level, weeksCount, customTargetKm, ultraTargetHours);
+                let baseKm = cal.baseWeekKm;
 
-                if (level === 'intermedio') baseKm += 4;
-                else if (level === 'evoluto') baseKm += 9;
-
-                if (selectedDays.length <= 3) baseKm = Math.round(baseKm * 0.85);
+                if (selectedDays.length <= 3) baseKm = Math.round(baseKm * 0.88);
                 else if (selectedDays.length >= 5) baseKm = Math.round(baseKm * 1.10);
 
                 if (build === 'pesante' || age > 50) {
-                    if (!isUltra) baseKm = Math.max(18, baseKm - 3);
+                    if (!isUltra) baseKm = Math.max(18, baseKm - 2);
                 }
 
                 const paces = this.calculatePaces();
@@ -1337,6 +1414,7 @@
                     level: level,
                     raceType: raceType,
                     ultraTargetHours: ultraTargetHours,
+                    customTargetKm: customTargetKm,
                     targetTime: targetInputStr,
                     weeksCount: weeksCount,
                     trainDays: selectedDays,
@@ -1356,27 +1434,27 @@
                         {
                             name: "Ripetute Brevi (Velocità & Brillantezza)",
                             calcKm: () => +(3 + (repsShort * 0.4) + (repsShort * 0.15)).toFixed(1),
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km) + 4 allunghi.\n• Blocco: ${repsShort} x 400m a ${p.intervalFast}/km (Recupero 1'30\" jogging/camminata).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km) + 4 allunghi.\n• Blocco: ${repsShort} x 400m a ${p.intervalFast}/km (Recupero 1'30" jogging/camminata).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Fartlek Strutturato (Cambi di Ritmo)",
                             calcKm: () => level === 'evoluto' ? 8.5 : level === 'intermedio' ? 7.5 : 6.5,
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '6' : '8'} x (1 min forte a ${p.intervalFast}/km + 1 min lento a ${p.slow}/km).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '6' : '8'} x (1 min forte a ${p.intervalFast}/km + 1 min lento a ${p.slow}/km).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Forza & Salite Brevi (Potenza Muscolare)",
                             calcKm: () => level === 'evoluto' ? 8.0 : level === 'intermedio' ? 7.0 : 6.0,
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2.5 km in piano a ${p.slow}/km.\n• Blocco: ${hillReps} x 100m in salita moderata (5-6%) spingendo con frequenza, recupero discesa al passo + 1 km in piano a ritmo gara (${p.race}/km).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2.5 km in piano a ${p.slow}/km.\n• Blocco: ${hillReps} x 100m in salita moderata (5-6%) spingendo con frequenza, recupero discesa al passo + 1 km in piano a ritmo gara (${p.race}/km).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Ripetute Medie (Soglia & Ritmo Gara)",
                             calcKm: () => +(3 + repsMed + (repsMed * 0.3)).toFixed(1),
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.race}/km (Recupero 2 min attivo a ${p.intervalRec}/km).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.race}/km (Recupero 2 min attivo a ${p.intervalRec}/km).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Fartlek Piramidale (Resistenza alla Velocità)",
                             calcKm: () => level === 'evoluto' ? 9.0 : level === 'intermedio' ? 7.5 : 6.5,
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: Variazioni 1'-2'-3'-2'-1' a ${p.intervalMedium}/km con recuperi uguali a ${p.slow}/km.\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: Variazioni 1'-2'-3'-2'-1' a ${p.intervalMedium}/km con recuperi uguali a ${p.slow}/km.\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         }
                     ];
                 } else if (isLongRoad) {
@@ -1384,22 +1462,22 @@
                         {
                             name: "Ripetute Medie (Soglia Aerobica)",
                             calcKm: () => +(3.5 + repsMed + (repsMed * 0.3)).toFixed(1),
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.intervalMedium}/km (Recupero 2 min a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.intervalMedium}/km (Recupero 2 min a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Fartlek Collinare / Variazioni di Ritmo",
                             calcKm: () => level === 'evoluto' ? 10.5 : level === 'intermedio' ? 9.0 : 7.5,
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (2 min a ${p.tempo}/km su percorso mosso o variato + 2 min recupero a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (2 min a ${p.tempo}/km su percorso mosso o variato + 2 min recupero a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Ripetute Lunghe (Tenuta Specifica)",
                             calcKm: () => +(3.5 + (repsLong * 2) + (repsLong * 0.4)).toFixed(1),
-                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsLong} x 2000m a ${p.race}/km (Recupero 2'30\" a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsLong} x 2000m a ${p.race}/km (Recupero 2'30" a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         },
                         {
                             name: "Corsa Media Progressiva (Controllo Ritmo)",
                             calcKm: () => level === 'evoluto' ? 11.0 : level === 'intermedio' ? 9.5 : 8.0,
-                            buildDesc: (realKm, p) => `• Avvio: 2 km lenti (${p.slow}/km).\n• Parte Centrale: ${realKm - 3} km in progressione da ${p.tempo}/km fino a ritmo gara (${p.race}/km).\n• Chiusura: 1 km defaticamento (Totale sessione: ${realKm} km).`
+                            buildDesc: (realKm, p) => `• Avvio: 2 km lenti (${p.slow}/km).\n• Parte Centrale: ${+(realKm - 3).toFixed(1)} km in progressione da ${p.slow}/km fino a ritmo medio/gara (${p.tempo}/km → ${p.race}/km).\n• Chiusura: 1 km defaticamento (${p.slow}/km) (Totale sessione: ${realKm} km).`
                         }
                     ];
                 } else {
@@ -1414,7 +1492,7 @@
                                     const blockMin = reps * 5;
                                     return `• Durata totale: ${durLabel} (circa ~${realKm} km indicativi).\n• Riscaldamento: 15 min di corsa facile a ${p.slow}/km.\n• Blocco centrale (${blockMin} min): ${reps} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di ritmo.\n• Defaticamento: ultimi 10-15 min sciolti a ${p.recovery}/km.`;
                                 }
-                                return `• Riscaldamento: 2.5 km a ${p.slow}/km.\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di pendenza/ritmo.\n• Defaticamento: 1.5 km (Totale sessione: ${realKm} km).`;
+                                return `• Riscaldamento: 2.5 km a ${p.slow}/km.\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di pendenza/ritmo.\n• Defaticamento: 1.5 km (${p.slow}/km) (Totale sessione: ${realKm} km).`;
                             }
                         },
                         {
@@ -1428,7 +1506,7 @@
                                 const warm = 1.5;
                                 const cool = 1.0;
                                 const central = +(realKm - warm - cool).toFixed(1);
-                                return `• Riscaldamento: ${warm} km in piano a ${p.slow}/km.\n• Blocco centrale: ${central} km su percorso ondulato o salita dolce mantenendo frequenza di passo regolare (170 spm circa) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Defaticamento: ${cool} km lento in piano (Totale sessione: ${realKm} km).`;
+                                return `• Riscaldamento: ${warm} km in piano a ${p.slow}/km.\n• Blocco centrale: ${central} km su percorso ondulato o salita dolce mantenendo frequenza di passo regolare (170 spm circa) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Defaticamento: ${cool} km lento in piano (${p.slow}/km) (Totale sessione: ${realKm} km).`;
                             }
                         },
                         {
@@ -1444,7 +1522,7 @@
                                 const work = +(realKm - warm - cool).toFixed(1);
                                 const firstPart = +(work * 0.65).toFixed(1);
                                 const secondPart = +(work - firstPart).toFixed(1);
-                                return `• Riscaldamento: ${warm} km lenti (${p.slow}/km).\n• Blocco centrale: ${firstPart} km a ritmo ultra controllato (${p.slow}/km) + ${secondPart} km a ritmo medio-sostenuto (${p.tempo}/km) per allenare la tenuta a gambe stanche.\n• Defaticamento: ${cool} km lento (Totale sessione: ${realKm} km).`;
+                                return `• Riscaldamento: ${warm} km lenti (${p.slow}/km).\n• Blocco centrale: ${firstPart} km a ritmo ultra controllato (${p.slow}/km) + ${secondPart} km a ritmo medio-sostenuto (${p.tempo}/km) per allenare la tenuta a gambe stanche.\n• Defaticamento: ${cool} km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`;
                             }
                         }
                     ];
@@ -1453,7 +1531,7 @@
                 let startDate = new Date(); startDate.setHours(0,0,0,0);
                 const dayNameToIndex = { 'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3, 'Venerdì': 4, 'Sabato': 5, 'Domenica': 6 };
 
-                let weeklyGrowth = isTimeUltra ? 1.0 : isUltra ? 2.0 : isLongRoad ? 1.8 : 1.2;
+                let weeklyGrowth = isTimeUltra ? 1.1 : isUltra ? 1.6 : isLongRoad ? 1.5 : 1.0;
 
                 let weeks = [];
                 for (let w = 1; w <= weeksCount; w++) {
@@ -1464,10 +1542,8 @@
                     if (isDeloadWeek) weekKm *= 0.80;
                     if (isTaperWeek) weekKm *= 0.72;
 
-                    let longRatio = isUltra ? 0.40 : isLongRoad ? 0.35 : 0.30;
-                    let maxLongCap = isUltra ? 34 : raceType === 'marathon' ? 32 : raceType === 'half' ? 21 : raceType === 'custom_km' ? 26 : 16;
-                    let longSessionKm = Math.min(maxLongCap, Math.max(8, Math.round(weekKm * longRatio)));
-                    let maxInfrasettimanaleKm = Math.min(11, Math.max(6, Math.round(longSessionKm * 0.55)));
+                    const longTarget = this.getLongTargetForWeek(cal, w - 1, isDeloadWeek, isTaperWeek, slowPaceSec);
+                    let maxInfrasettimanaleKm = cal.maxMidKm;
 
                     let firstWeekMonday = new Date(startDate);
                     let dow = firstWeekMonday.getDay();
@@ -1515,19 +1591,8 @@
                             desc = `• Gara Ufficiale (${matchedRaceForDay.name} - ${raceDistLabel} km).\n• Sostituzione forzata: nessun lungo di tabella pianificato in questa data.`;
                         } else if (isLong) {
                             if (isTimeUltra) {
-                                let maxLongMinutes = level === 'principiante'
-                                    ? Math.min(130, Math.max(75, Math.round(ultraTargetHours * 22)))
-                                    : level === 'intermedio'
-                                        ? Math.min(165, Math.max(85, Math.round(ultraTargetHours * 26)))
-                                        : Math.min(200, Math.max(95, Math.round(ultraTargetHours * 30)));
-
-                                let targetLongMinutes = Math.round(maxLongMinutes * (0.72 + ((w - 1) * 0.05)));
-                                if (isDeloadWeek) targetLongMinutes = Math.round(targetLongMinutes * 0.80);
-                                if (isTaperWeek) targetLongMinutes = Math.min(85, Math.round(targetLongMinutes * 0.65));
-                                targetLongMinutes = Math.min(maxLongMinutes, Math.max(60, targetLongMinutes));
-
-                                durationLabel = this.formatDurationMinutes(targetLongMinutes);
-                                sessionKm = +((targetLongMinutes * 60) / slowPaceSec).toFixed(1);
+                                durationLabel = longTarget.label;
+                                sessionKm = longTarget.km;
 
                                 if (isTaperWeek) {
                                     title = `Lungo a Tempo di Rifinitura (${durationLabel})`;
@@ -1537,7 +1602,7 @@
                                     desc = `• Durata principale: ${durationLabel} di corsa aerobica controllata a ${paces.slow}/km (stima indicativa: ~${sessionKm} km, non vincolanti).\n• Spunto indicativo (non obbligatorio): se ti fa comodo o senti il bisogno di rifiatare, puoi alternare circa 9' di corsa e 1' di camminata attiva o agganciarti ai ristori.`;
                                 }
                             } else {
-                                sessionKm = longSessionKm;
+                                sessionKm = longTarget.km;
                                 if (isTaperWeek) {
                                     title = "Lungo di Rifinitura Pre-Gara";
                                     desc = `• Seduta leggera pre-gara a ritmo controllato (${paces.slow}/km) con ultimi 2 km a ritmo gara (${paces.race}/km).\n• Distanza Obiettivo: ${sessionKm} km.`;
@@ -1560,7 +1625,7 @@
                                 title = (hasRaceThisWeek || isTaperWeek) ? `Qualità a Tempo (Richiamo): ${qWorkout.name}` : `Qualità a Tempo: ${qWorkout.name}`;
                                 desc = qWorkout.buildDesc(sessionKm, paces, durationLabel);
                             } else {
-                                sessionKm = isTaperWeek ? Math.max(5, Math.round(qWorkout.calcKm() * 0.75)) : qWorkout.calcKm();
+                                sessionKm = isTaperWeek ? Math.max(5, +(qWorkout.calcKm() * 0.75).toFixed(1)) : qWorkout.calcKm();
                                 title = (hasRaceThisWeek || isTaperWeek) ? `Qualità (Richiamo Brillantezza): ${qWorkout.name}` : `Qualità: ${qWorkout.name}`;
                                 desc = qWorkout.buildDesc(sessionKm, paces);
                             }
@@ -2557,3 +2622,9 @@
     </script>
 </body>
 </html>
+"""
+
+with open("Running_Coach_Pro.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Salvato Running_Coach_Pro.html con successo, lunghezza:", len(html_content))
