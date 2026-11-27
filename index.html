@@ -358,6 +358,9 @@
                     <button type="button" onclick="app.recordRaceAsWorkout()" class="w-full py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold rounded-lg text-[11px] border border-amber-500/40 cursor-pointer">
                         🏅 Oggi ho fatto una Gara
                     </button>
+                    <button type="button" id="btn-cancel-injury-stop" onclick="app.cancelInjuryStop()" class="hidden w-full py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold rounded-lg text-[11px] border border-emerald-500/40 cursor-pointer">
+                        ↩️ Annulla Stop Infortunio / Ripristina Sedute
+                    </button>
                 </div>
 
                 <!-- TABELLA DI MARCIA RISTORI / INTEGRAZIONE -->
@@ -545,6 +548,7 @@
                         <li><strong class="text-amber-300">Stanco / Gambe pesanti:</strong> alleggerisce leggermente la prossima uscita (circa -15%) e trasforma eventuali sedute di qualità in corsa lenta rigenerante.</li>
                         <li><strong class="text-orange-400">Fastidio / Dolore localizzato + Distretto:</strong> riduce la seduta successiva (circa -30%), evita ritmi veloci e applica cautela mirata in base alla zona (arco plantare/piede, polpaccio/tendine d'Achille, ginocchio, caviglia, schiena/lombare o muscolare).</li>
                         <li><strong class="text-rose-400">Infortunio / Stop temporaneo:</strong> imposta a riposo (0 km) le prossime <strong>2 sedute</strong> e prepara <strong>2 sedute di rientro graduale</strong> (circa al 50% e al 70% del chilometraggio) a ritmo lento controllato, senza qualità.</li>
+                        <li><strong class="text-emerald-300">Annullamento stop / ripristino:</strong> se hai attivato lo stop infortunio o una modifica per errore, puoi usare il pulsante <strong>Annulla Stop Infortunio / Ripristina Sedute</strong> nel dettaglio della sessione per tornare alle sedute precedenti senza rigenerare il piano.</li>
                         <li><strong class="text-emerald-300">Note nel diario:</strong> se scrivi termini come <em>infortunio</em>, <em>stop</em>, <em>arco plantare</em>, <em>polpaccio</em>, <em>ginocchio</em>, <em>caviglia</em> o <em>schiena</em>, l'app tiene conto anche di quanto annotato.</li>
                     </ul>
                 </div>
@@ -650,7 +654,6 @@
                 this.tempAnalyzedRace = null;
                 this.isSaving = false;
 
-                // DATABASE AGGIORNATO CON TUTTE LE MARATONE E MEZZE MARATONE ITALIANE 2026 DAL DOCUMENTO UFFICIALE (SENZA DATE)
                 this.fidalMarcheDatabase = [
                     { name: "Maratonina del Mare - Pescara Half Marathon", dist: "21.1", location: "Pescara (PE) - Abruzzo", desc: "Tracciato costiero veloce sul lungomare di Pescara.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Costa dei Trabocchi BCC Half Marathon", dist: "21.1", location: "Fossacesia (CH) - Abruzzo", desc: "Tracciato suggestivo lungo la pista ciclabile dei Trabocchi.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -664,7 +667,7 @@
                     { name: "Neapolis Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Tracciato storico tra le bellezze e le strade di Napoli.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Neapolis Marathon", dist: "42.2", location: "Napoli (NA) - Campania", desc: "Etichetta Bronzo FIDAL. Maratona completa attraverso i luoghi simbolo partenopei.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Reggia-Reggia Mezza Maratona Internazionale di Caserta", dist: "21.1", location: "Caserta (CE) - Campania", desc: "Percorso suggestivo con passaggio all'interno e nei pressi della Reggia di Caserta.", shoe: "Brooks Glycerin 23 GTS" },
-                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra delle celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra della celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Rovigo in Love Half Marathon", dist: "21.1", location: "Rovigo (RO) - Veneto", desc: "Percorso pianeggiante nel centro storico polesano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "La Mezza del Marchesato", dist: "21.1", location: "Saluzzo (CN) - Piemonte", desc: "Tracciato vallonato ai piedi del Monviso.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Verdi Marathon", dist: "42.2", location: "Salsomaggiore Terme (PR) - Emilia Romagna", desc: "Tracciato che unisce i luoghi verdiani tra colline e parchi termali.", shoe: "Brooks Glycerin 23 GTS" },
@@ -1455,7 +1458,7 @@
                             desc = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${sessionKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
                         }
 
-                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile", injuryZone: "arco_piede" };
+                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile", injuryZone: "arco_piede", preAdaptationBackup: null };
                     });
 
                     let actualWeekKm = +(daysData.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
@@ -1528,7 +1531,7 @@
                     for (let dIdx = startD; dIdx < weekObj.days.length; dIdx++) {
                         const cand = weekObj.days[dIdx];
                         if (!cand.completed && !cand.skipped && !cand.title.includes("Gara")) {
-                            list.push({ dayObj: cand, weekObj: weekObj });
+                            list.push({ dayObj: cand, weekObj: weekObj, wIdx: wIdx, dIdx: dIdx });
                             if (list.length >= limitCount) return list;
                         }
                     }
@@ -1543,7 +1546,65 @@
                 });
             }
 
-            applyPostWorkoutAdaptation(feeling, notesText, selectedZone) {
+            saveBackupForSessions(sourceDayObj, items) {
+                if (!sourceDayObj || !items || items.length === 0) return;
+                if (!sourceDayObj.preAdaptationBackup) {
+                    sourceDayObj.preAdaptationBackup = items.map(item => ({
+                        wIdx: item.wIdx,
+                        dIdx: item.dIdx,
+                        title: item.dayObj.title,
+                        km: item.dayObj.km,
+                        instructions: item.dayObj.instructions,
+                        completed: item.dayObj.completed,
+                        skipped: item.dayObj.skipped
+                    }));
+                }
+            }
+
+            cancelInjuryStop() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+
+                let restoredCount = 0;
+
+                if (dayObj.preAdaptationBackup && Array.isArray(dayObj.preAdaptationBackup)) {
+                    dayObj.preAdaptationBackup.forEach(b => {
+                        const target = this.fullPlan.weeks[b.wIdx] && this.fullPlan.weeks[b.wIdx].days[b.dIdx];
+                        if (target) {
+                            target.title = b.title;
+                            target.km = b.km;
+                            target.instructions = b.instructions;
+                            target.completed = b.completed;
+                            target.skipped = b.skipped;
+                            restoredCount++;
+                        }
+                    });
+                    dayObj.preAdaptationBackup = null;
+                }
+
+                // Ripristina anche la seduta corrente se era stata impostata su stop infortunio o errore
+                if (dayObj.skipped && dayObj.title.includes("Infortunio")) {
+                    dayObj.skipped = false;
+                }
+                dayObj.feeling = "gestibile";
+                document.getElementById('detail-feeling').value = "gestibile";
+                document.getElementById('btn-cancel-injury-stop').classList.add('hidden');
+                this.handleFeelingChange();
+
+                this.recalculateAllWeekTotals();
+                this.saveData();
+                this.renderDashboard();
+                this.openDetail(this.activeDayIndex);
+
+                if (restoredCount > 0) {
+                    alert(`↩️ Stop infortunio annullato: ripristinate ${restoredCount} sedute successive allo stato precedente!`);
+                } else {
+                    alert("↩️ Stato fisico reimpostato su 'Faticoso ma gestibile'.");
+                }
+            }
+
+            // --- COACH ADATTIVO: VALUTAZIONE STATO FISICO, INFORTUNIO MIRATO & RIENTRO GRADUALE ---
+            applyPostWorkoutAdaptation(feeling, notesText, selectedZone, sourceDayObj = null) {
                 const textLower = (notesText || "").toLowerCase();
                 const injuryKeywords = ["infortunio", "strappo", "stiramento", "tendinite", "fascite", "fermarmi", "stop"];
                 const painKeywords = ["dolore", "fastidio", "male", "fitta", "polpaccio", "arco", "plantare", "piede", "caviglia", "ginocchio", "schiena", "tendine"];
@@ -1564,6 +1625,8 @@
                 if (hasInjurySignal) {
                     const upcoming = this.getUpcomingSessions(4);
                     if (upcoming.length === 0) return null;
+
+                    this.saveBackupForSessions(sourceDayObj, upcoming);
 
                     upcoming.forEach((item, idx) => {
                         const s = item.dayObj;
@@ -1590,11 +1653,13 @@
                     });
 
                     this.recalculateAllWeekTotals();
-                    return `🛑 Protocollo Infortunio Attivato (${zoneInfo.label}): le prossime 2 sedute sono state messe in pausa (riposo) e le 2 successive impostate come rientro graduale al 50% e 70% del carico.`;
+                    return `🛑 Protocollo Infortunio Attivato (${zoneInfo.label}): le prossime 2 sedute sono state messe in pausa (riposo) e le 2 successive impostate come rientro graduale al 50% e 70% del carico. Puoi annullarlo in qualsiasi momento dal dettaglio della seduta.`;
                 }
 
                 const upcoming = this.getUpcomingSessions(2);
                 if (upcoming.length === 0) return null;
+
+                this.saveBackupForSessions(sourceDayObj, upcoming);
 
                 if (hasPainSignal) {
                     const first = upcoming[0].dayObj;
@@ -1650,7 +1715,7 @@
                 dayObj.skipped = true;
                 dayObj.completed = false;
 
-                const msg = this.applyPostWorkoutAdaptation("infortunio", notesVal, zoneVal);
+                const msg = this.applyPostWorkoutAdaptation("infortunio", notesVal, zoneVal, dayObj);
                 this.saveData();
                 this.closeDetail();
                 this.renderDashboard();
@@ -1780,6 +1845,9 @@
                 document.getElementById('detail-injury-zone').value = dayObj.injuryZone || "arco_piede";
                 this.handleFeelingChange();
 
+                const hasBackupOrStop = Boolean(dayObj.preAdaptationBackup) || (dayObj.skipped && dayObj.title.includes("Infortunio")) || dayObj.feeling === "infortunio";
+                document.getElementById('btn-cancel-injury-stop').classList.toggle('hidden', !hasBackupOrStop);
+
                 const badge = document.getElementById('detail-completed-badge');
                 const btnComp = document.getElementById('btn-toggle-complete');
                 if (dayObj.completed) {
@@ -1886,7 +1954,7 @@
                     dayObj.shoe = document.getElementById('detail-shoe-select').value;
                     const shoeObj = this.shoes.find(s => s.name === dayObj.shoe);
                     if (shoeObj) shoeObj.km += dayObj.km;
-                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal);
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal, dayObj);
                 }
 
                 this.saveData();
@@ -1912,7 +1980,7 @@
 
                 let adaptationMsg = null;
                 if (feelingVal === 'fastidio' || feelingVal === 'infortunio' || (notesVal && notesVal.trim().length > 0)) {
-                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal);
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal, dayObj);
                 }
 
                 this.recalculateAllWeekTotals();
