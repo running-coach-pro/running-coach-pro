@@ -3,211 +3,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Running Coach Pro - Supabase Cloud Edition</title>
-    <!-- Tailwind CSS -->
+    <title>Running Coach Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <meta name="theme-color" content="#0f172a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
-    <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Librerie per esportare PDF ed Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
     <style>
-        @media print {
-            body { background: white !important; color: black !important; }
-            #app { max-width: 100% !important; padding: 0 !important; }
-            .no-print { display: none !important; }
-            .print-only { display: block !important; }
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
 
-    <!-- Indicatore di stato Cloud -->
-    <div id="cloud-status" class="bg-slate-800 text-center text-[10px] text-amber-400 py-1 border-b border-slate-700">
-        Connessione a Supabase in corso... 🔄
+    <!-- BARRA STATO CLOUD -->
+    <div id="cloud-status" class="bg-slate-900 text-center text-[10px] text-amber-400 py-1 border-b border-slate-800">
+        Inizializzazione Cloud... 🔄
     </div>
 
-    <div id="app" class="max-w-md mx-auto w-full p-4 flex-1 flex flex-col justify-between relative">
-        
-        <!-- 0. SCHERMATA AUTENTICAZIONE (LOGIN / REGISTRAZIONE) -->
-        <div id="screen-auth" class="space-y-4 my-auto py-4">
+    <div class="w-full max-w-md mx-auto p-3 flex-1 flex flex-col justify-center">
+
+        <!-- 0. SCHERMATA ACCESSO / REGISTRAZIONE -->
+        <div id="screen-auth" class="hidden space-y-4 my-auto bg-slate-800 p-5 rounded-2xl border border-slate-700">
             <div class="text-center space-y-1">
-                <h1 class="text-3xl font-extrabold text-emerald-400">Running Coach Pro</h1>
-                <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Running Coach Pro – Designed by Jovy</p>
-                <p class="text-slate-400 text-xs">Accedi o registrati per salvare i tuoi programmi nel Cloud.</p>
+                <h2 class="text-xl font-black text-emerald-400">Running Coach Pro</h2>
+                <p class="text-xs text-slate-400">Accedi o registrati per sincronizzare il tuo piano</p>
             </div>
-            
-            <div class="bg-slate-800 p-4 rounded-2xl space-y-3 border border-slate-700">
+            <div class="space-y-3 text-xs">
                 <div>
-                    <label class="block text-xs uppercase text-slate-400 mb-1">Email</label>
-                    <input type="email" id="auth-email" placeholder="latuaemail@email.com" class="w-full p-2.5 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Email</label>
+                    <input type="email" id="auth-email" placeholder="nome@esempio.it" class="w-full p-2.5 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
                 </div>
-                
                 <div>
-                    <label class="block text-xs uppercase text-slate-400 mb-1">Password</label>
-                    <div class="relative">
-                        <input type="password" id="auth-password" placeholder="••••••••" class="w-full p-2.5 pr-10 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
-                        <button type="button" onclick="app.togglePasswordVisibility('auth-password', 'eye-icon-1')" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-white text-xs cursor-pointer">
-                            <span id="eye-icon-1">👁️</span>
-                        </button>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Password</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="auth-password" placeholder="••••••••" class="w-full p-2.5 pr-9 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
+                        <button type="button" onclick="app.togglePasswordVisibility('auth-password', 'eye-pass')" class="absolute right-2.5 text-slate-400 hover:text-white cursor-pointer text-xs"><span id="eye-pass">👁️</span></button>
                     </div>
                 </div>
-
                 <div>
-                    <label class="block text-xs uppercase text-slate-400 mb-1">Conferma Password (solo Registrazione)</label>
-                    <div class="relative">
-                        <input type="password" id="auth-password-confirm" placeholder="••••••••" class="w-full p-2.5 pr-10 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
-                        <button type="button" onclick="app.togglePasswordVisibility('auth-password-confirm', 'eye-icon-2')" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-white text-xs cursor-pointer">
-                            <span id="eye-icon-2">👁️</span>
-                        </button>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Conferma Password (per registrazione)</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="auth-password-confirm" placeholder="••••••••" class="w-full p-2.5 pr-9 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
+                        <button type="button" onclick="app.togglePasswordVisibility('auth-password-confirm', 'eye-pass-conf')" class="absolute right-2.5 text-slate-400 hover:text-white cursor-pointer text-xs"><span id="eye-pass-conf">👁️</span></button>
                     </div>
                 </div>
-
-                <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="app.handleLogin()" class="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-600 font-bold rounded-xl text-slate-950 text-xs cursor-pointer">
-                        Accedi
-                    </button>
-                    <button type="button" onclick="app.handleSignup()" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 font-bold rounded-xl text-white text-xs cursor-pointer">
-                        Registrati
-                    </button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="app.handleLogin()" class="py-2.5 bg-emerald-500 hover:bg-emerald-600 font-bold rounded-xl text-slate-950 text-xs cursor-pointer">Accedi</button>
+                    <button type="button" onclick="app.handleSignup()" class="py-2.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 font-bold rounded-xl border border-blue-500/30 text-xs cursor-pointer">Registrati</button>
                 </div>
-
-                <div class="text-center pt-1">
-                    <button type="button" onclick="app.handlePasswordRecovery()" class="text-[11px] text-emerald-400 hover:underline cursor-pointer">
-                        Hai dimenticato la password? Recuperala
-                    </button>
-                </div>
+                <button type="button" onclick="app.handlePasswordRecovery()" class="w-full py-1.5 text-[11px] text-slate-400 hover:text-emerald-400 cursor-pointer">Password dimenticata? Recupera via email</button>
             </div>
         </div>
 
-        <!-- 1. SCHERMATA OBIETTIVO (ONBOARDING / MODIFICA PIANO) -->
-        <div id="screen-onboarding" class="hidden space-y-3 my-auto py-2 max-h-[92vh] overflow-y-auto">
+        <!-- 1. SCHERMATA ONBOARDING & CONFIGURAZIONE PIANO -->
+        <div id="screen-onboarding" class="hidden space-y-4 my-auto bg-slate-800 p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="text-center space-y-1">
-                <h1 id="onboarding-title" class="text-3xl font-extrabold text-emerald-400">Running Coach Pro</h1>
-                <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Running Coach Pro – Designed by Jovy</p>
-                <p id="onboarding-subtitle" class="text-slate-400 text-xs">Il tuo coach personale per la preparazione atletica.</p>
+                <h2 id="onboarding-title" class="text-xl font-black text-emerald-400">Running Coach Pro</h2>
+                <p id="onboarding-subtitle" class="text-xs text-slate-400">Il tuo coach personale per la preparazione atletica.</p>
             </div>
-            
-            <div class="bg-slate-800 p-4 rounded-2xl space-y-3 border border-slate-700">
+
+            <div class="space-y-3 text-xs">
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block text-xs uppercase text-slate-400 mb-1">Genere</label>
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Sesso</label>
                         <select id="profile-gender" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
-                            <option value="uomo">Uomo</option>
-                            <option value="donna">Donna</option>
+                            <option value="M">Uomo</option>
+                            <option value="F">Donna</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs uppercase text-slate-400 mb-1">Età</label>
-                        <input type="number" id="profile-age" value="53" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold text-center">
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Età</label>
+                        <input type="number" id="profile-age" value="40" min="15" max="85" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs uppercase text-slate-400 mb-1">Peso (kg)</label>
-                        <input type="number" id="profile-weight" value="85" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold text-center">
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Peso (kg)</label>
+                        <input type="number" id="profile-weight" value="70" min="40" max="150" step="0.5" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs uppercase text-slate-400 mb-1">Struttura</label>
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Struttura Fisica</label>
                         <select id="profile-build" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
-                            <option value="leggero">Leggero</option>
-                            <option value="medio">Medio Spessore</option>
-                            <option value="pesante" selected>Pesante</option>
+                            <option value="leggero">Esile / Leggero</option>
+                            <option value="medio" selected>Medio / Normotipo</option>
+                            <option value="pesante">Robusto / Pesante</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs uppercase text-slate-400 mb-1">Livello</label>
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Livello Atleta</label>
                         <select id="profile-level" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
-                            <option value="principiante" selected>Principiante</option>
-                            <option value="intermedio">Intermedio</option>
+                            <option value="principiante">Principiante</option>
+                            <option value="intermedio" selected>Intermedio</option>
                             <option value="evoluto">Evoluto</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="space-y-2">
-                    <label class="block text-xs uppercase text-emerald-400 font-bold">Tipo di Gara / Obiettivo Universale</label>
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Obiettivo / Distanza Gara</label>
                     <select id="profile-race-type" onchange="app.handleRaceTypeChange()" class="w-full p-2.5 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-semibold">
-                        <option value="5k">5 km (Base 🟢)</option>
-                        <option value="10k" selected>10 km (Base 🟢)</option>
-                        <option value="custom_km">Gara a Distanza Specifica (es. 15, 25, 33 km) ⭐ VIP</option>
+                        <option value="5k">5 km</option>
+                        <option value="10k" selected>10 km</option>
                         <option value="half">Mezza Maratona (21.1 km) ⭐ VIP</option>
                         <option value="marathon">Maratona (42.2 km) ⭐ VIP</option>
-                        <option value="ultra_km">Ultramaratona (Km totali) ⭐ VIP</option>
-                        <option value="ultra_time">Ultramaratona (A tempo / Ore standard o manuali) ⭐ VIP</option>
+                        <option value="custom_km">Distanza Personalizzata (Km) ⭐ VIP</option>
+                        <option value="ultra_km">Ultra Distanza (Km) ⭐ VIP</option>
+                        <option value="ultra_time">Ultra a Tempo (Ore) ⭐ VIP</option>
                     </select>
                 </div>
 
-                <div id="dynamic-goal-container" class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-2">
-                    <div id="field-time-target" class="space-y-1">
-                        <label id="label-time-target" class="block text-[10px] uppercase text-slate-400 mb-1">Tempo Obiettivo</label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="flex items-center space-x-1 bg-slate-800 p-2 rounded-lg border border-slate-700">
-                                <input type="number" id="target-hours" value="0" min="0" max="24" class="w-full bg-transparent text-white text-xs font-bold text-center">
-                                <span class="text-[10px] text-slate-400">ore</span>
-                            </div>
-                            <div class="flex items-center space-x-1 bg-slate-800 p-2 rounded-lg border border-slate-700">
-                                <input type="number" id="target-minutes" value="50" min="0" max="59" class="w-full bg-transparent text-white text-xs font-bold text-center">
-                                <span class="text-[10px] text-slate-400">min</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="field-custom-goal-km" class="hidden">
-                        <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Km Gara Specifica (es. 15, 18, 25, 33)</label>
-                        <input type="number" step="0.5" id="profile-custom-km-input" value="25" class="w-full p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs font-bold">
-                    </div>
-
-                    <div id="field-ultra-km" class="hidden">
-                        <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Chilometri Totali Ultra (es. 50, 60, 100)</label>
-                        <input type="number" id="profile-ultra-km-input" value="60" class="w-full p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs font-bold">
-                    </div>
-
-                    <div id="field-ultra-hours" class="hidden space-y-2">
-                        <label class="block text-[10px] uppercase text-amber-400 font-bold">Durata Gara a Tempo (Ore)</label>
-                        <select id="profile-ultra-hours-select" onchange="app.handleUltraHoursChange()" class="w-full p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs font-bold">
-                            <option value="6">Gara delle 6 Ore</option>
-                            <option value="8">Gara delle 8 Ore</option>
-                            <option value="12">Gara delle 12 Ore</option>
-                            <option value="24">Gara delle 24 Ore</option>
-                            <option value="manual">⏱️ Inserisci Ore a Mano (Personalizzata)</option>
-                        </select>
-                        <div id="field-ultra-manual-hours" class="hidden pt-1">
-                            <label class="block text-[10px] uppercase text-amber-300 mb-1">Quante ore dura la gara? (es. 3, 4, 10, 36)</label>
-                            <input type="number" step="0.5" id="profile-ultra-manual-input" value="6" class="w-full p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs font-bold">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                <div id="field-time-target">
+                    <label id="label-time-target" class="block text-[10px] uppercase text-emerald-400 mb-1 font-bold">Tempo Obiettivo 10k</label>
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] uppercase text-slate-400 mb-1">Durata Standard (Settimane)</label>
-                            <select id="profile-weeks" class="w-full p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs">
-                                <option value="4">4 Settimane (Base 🟢)</option>
-                                <option value="6" selected>6 Settimane (Base 🟢)</option>
-                                <option value="8">8 Settimane (Base 🟢)</option>
-                                <option value="10">10 Settimane ⭐ VIP</option>
-                                <option value="12">12 Settimane ⭐ VIP</option>
-                                <option value="16">16 Settimane ⭐ VIP</option>
-                            </select>
+                            <span class="text-[9px] text-slate-400 block mb-0.5">Ore</span>
+                            <input type="number" id="target-hours" value="0" min="0" max="12" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Data Gara Obiettivo ⭐</label>
-                            <input type="date" id="profile-race-target-date" class="w-full p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs font-bold">
+                            <span class="text-[9px] text-slate-400 block mb-0.5">Minuti</span>
+                            <input type="number" id="target-minutes" value="50" min="0" max="59" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
                         </div>
                     </div>
                 </div>
 
-                <div class="space-y-1.5 pt-1 border-t border-slate-700">
-                    <label class="block text-xs uppercase text-emerald-400 font-bold">Giorni di allenamento settimanali</label>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs">
+                <div id="field-custom-goal-km" class="hidden">
+                    <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Distanza Personalizzata (Km) ⭐</label>
+                    <input type="number" step="0.5" id="profile-custom-km-input" value="25" min="5" max="100" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold">
+                </div>
+
+                <div id="field-ultra-km" class="hidden">
+                    <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Distanza Obiettivo (Km) ⭐</label>
+                    <select id="profile-ultra-km-select" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold">
+                        <option value="50">50 km (Ultra Trail / Strada)</option>
+                        <option value="60">60 km</option>
+                        <option value="80">80 km</option>
+                        <option value="100">100 km (Passatore / Ultra)</option>
+                    </select>
+                </div>
+
+                <div id="field-ultra-hours" class="hidden space-y-2">
+                    <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Durata Prova (Ore) ⭐</label>
+                    <select id="profile-ultra-hours-select" onchange="app.handleUltraHoursChange()" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold">
+                        <option value="3">3 ore</option>
+                        <option value="6" selected>6 ore</option>
+                        <option value="12">12 ore</option>
+                        <option value="24">24 ore</option>
+                        <option value="manual">Altro (Ore a Mano)</option>
+                    </select>
+                    <div id="field-ultra-manual-hours" class="hidden">
+                        <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Ore a Mano</label>
+                        <input type="number" id="profile-ultra-manual-hours-input" value="8" min="1" max="48" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] uppercase text-slate-400 mb-1">Durata Piano (Settimane)</label>
+                        <select id="profile-weeks" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs">
+                            <option value="4">4 Settimane</option>
+                            <option value="6" selected>6 Settimane</option>
+                            <option value="8">8 Settimane</option>
+                            <option value="12">12 Settimane ⭐</option>
+                            <option value="16">16 Settimane ⭐</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase text-amber-400 mb-1 font-bold">Data Gara Obiettivo ⭐</label>
+                        <input type="date" id="profile-race-target-date" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] uppercase text-slate-400">Giorni di Allenamento</label>
+                    <div class="grid grid-cols-4 gap-1.5 text-[11px]">
                         <label class="flex items-center space-x-1 bg-slate-900 p-2 rounded-lg border border-slate-700"><input type="checkbox" name="train-day" value="Lunedì" checked> <span>Lun</span></label>
-                        <label class="flex items-center space-x-1 bg-slate-900 p-2 rounded-lg border border-slate-700"><input type="checkbox" name="train-day" value="Martedì" checked> <span>Mar</span></label>
+                        <label class="flex items-center space-x-1 bg-slate-900 p-2 rounded-lg border border-slate-700"><input type="checkbox" name="train-day" value="Martedì"> <span>Mar</span></label>
                         <label class="flex items-center space-x-1 bg-slate-900 p-2 rounded-lg border border-slate-700"><input type="checkbox" name="train-day" value="Mercoledì" checked> <span>Mer</span></label>
                         <label class="flex items-center space-x-1 bg-slate-900 p-2 rounded-lg border border-slate-700"><input type="checkbox" name="train-day" value="Giovedì"> <span>Gio</span></label>
                         <label class="flex items-center space-x-1 bg-slate-900 p-2 rounded-lg border border-slate-700"><input type="checkbox" name="train-day" value="Venerdì" checked> <span>Ven</span></label>
@@ -389,7 +359,7 @@
                         🏅 Oggi ho fatto una Gara
                     </button>
                 </div>
-                
+
                 <!-- TABELLA DI MARCIA RISTORI / INTEGRAZIONE -->
                 <div id="nutrition-strategy-box" class="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl text-amber-300 hidden space-y-2">
                     <div id="nutrition-plan-text" class="text-[11px] leading-relaxed space-y-1.5"></div>
@@ -453,12 +423,12 @@
                 <h3 class="font-bold text-amber-400 text-sm">📅 Agenda Gare & Altimetria ⭐ VIP</h3>
                 <button type="button" onclick="app.closeRaces()" class="text-slate-400 text-xs cursor-pointer">✕ Chiudi</button>
             </div>
-            
+
             <div class="space-y-2">
                 <button type="button" onclick="app.toggleAgendaInfo()" class="w-full py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold rounded-xl text-xs border border-amber-500/30 cursor-pointer flex items-center justify-center gap-1.5 transition-all">
                     <span>💡 Guida Tecnica Tracciati</span>
                 </button>
-                
+
                 <div id="agenda-info-box" class="hidden bg-slate-900 p-3 rounded-xl border border-amber-500/30 text-[11px] text-slate-300 space-y-2 leading-relaxed">
                     <p class="font-bold text-amber-400 uppercase tracking-wider text-[10px]">Analisi Altimetrica & Fondo</p>
                     <p>Digita il nome di una gara o la provincia (es. Roma, Milano, Ascoli, Pescara): l'AI ti mostrerà subito la descrizione dettagliata del tracciato e delle caratteristiche per aiutarti a scegliere la strategia e la scarpa ideale.</p>
@@ -468,7 +438,7 @@
             <div class="space-y-3 text-xs text-slate-300 pt-1">
                 <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-2">
                     <span class="text-[10px] uppercase font-bold text-amber-400 block">⭐ AI SMART TAG TRACCIATO (CALENDARIO NAZIONALE)</span>
-                    
+
                     <label class="block text-[10px] uppercase text-slate-400">Cerca Gara, Località o Provincia</label>
                     <div class="flex space-x-1">
                         <input type="text" id="race-name" placeholder="Es. Maratona di Roma, Pescara, Ascoli..." class="flex-1 p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs">
@@ -566,6 +536,17 @@
                     <p class="pt-1 text-[10px] text-slate-400 border-t border-slate-800">
                         <strong class="text-amber-400">Note e Esonero di Responsabilità:</strong> Running Coach Pro declina qualsiasi responsabilità per eventuali infortuni o problemi fisici. L'utente, utilizzando l'applicazione, dichiara di essere in uno stato di forma idoneo per intraprendere la preparazione sportiva. Si consiglia sempre un consulto medico preventivo prima di iniziare qualsiasi attività fisica.
                     </p>
+                </div>
+
+                <div class="bg-slate-900 p-3 rounded-xl border border-emerald-500/30 space-y-1.5">
+                    <h4 class="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">🧠 Sensazione Fisica Post-Allenamento (Coach AI)</h4>
+                    <p>Al termine di una seduta, puoi indicare come ti senti nel dettaglio della sessione per far adattare il programma alle tue risposte reali:</p>
+                    <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-300">
+                        <li><strong class="text-amber-300">Stanco / Gambe pesanti:</strong> alleggerisce leggermente la prossima uscita (circa -15%) e trasforma eventuali sedute di qualità in corsa lenta rigenerante.</li>
+                        <li><strong class="text-orange-400">Fastidio / Dolore localizzato + Distretto:</strong> riduce la seduta successiva (circa -30%), evita ritmi veloci e applica cautela mirata in base alla zona (arco plantare/piede, polpaccio/tendine d'Achille, ginocchio, caviglia, schiena/lombare o muscolare).</li>
+                        <li><strong class="text-rose-400">Infortunio / Stop temporaneo:</strong> imposta a riposo (0 km) le prossime <strong>2 sedute</strong> e prepara <strong>2 sedute di rientro graduale</strong> (circa al 50% e al 70% del chilometraggio) a ritmo lento controllato, senza qualità.</li>
+                        <li><strong class="text-emerald-300">Note nel diario:</strong> se scrivi termini come <em>infortunio</em>, <em>stop</em>, <em>arco plantare</em>, <em>polpaccio</em>, <em>ginocchio</em>, <em>caviglia</em> o <em>schiena</em>, l'app tiene conto anche di quanto annotato.</li>
+                    </ul>
                 </div>
 
                 <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1.5">
@@ -671,15 +652,10 @@
 
                 // DATABASE AGGIORNATO CON TUTTE LE MARATONE E MEZZE MARATONE ITALIANE 2026 DAL DOCUMENTO UFFICIALE (SENZA DATE)
                 this.fidalMarcheDatabase = [
-                    // Abruzzo
                     { name: "Maratonina del Mare - Pescara Half Marathon", dist: "21.1", location: "Pescara (PE) - Abruzzo", desc: "Tracciato costiero veloce sul lungomare di Pescara.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Costa dei Trabocchi BCC Half Marathon", dist: "21.1", location: "Fossacesia (CH) - Abruzzo", desc: "Tracciato suggestivo lungo la pista ciclabile dei Trabocchi.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "La Michettiana Running", dist: "21.1", location: "Francavilla al Mare (CH) - Abruzzo", desc: "Percorso pianeggiante vista mare sulla riviera adriatica abruzzese.", shoe: "Mizuno Wave Neo Vista 2" },
-                    
-                    // Calabria
                     { name: "Co.Ro. Half Marathon", dist: "21.1", location: "Corigliano-Rossano (CS) - Calabria", desc: "Tracciato misto urbano e costiero tra gli uliveti e il mare della Sibaritide.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Campania
                     { name: "Nuceria Paganorum Half Marathon", dist: "21.1", location: "Nocera Inferiore (SA) - Campania", desc: "Percorso cittadino nell'agro nocerino-sarnese.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Napoli City Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Etichetta Oro FIDAL. Tracciato spettacolare e velocissimo sul lungomare di Napoli.", shoe: "Mizuno Wave Neo Vista 2 (Reattiva)" },
                     { name: "Agropoli Paestum Half Marathon", dist: "21.1", location: "Agropoli (SA) - Campania", desc: "Tracciato storico-paesaggistico nei pressi dell'area archeologica di Paestum.", shoe: "Brooks Glycerin 23 GTS" },
@@ -688,9 +664,7 @@
                     { name: "Neapolis Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Tracciato storico tra le bellezze e le strade di Napoli.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Neapolis Marathon", dist: "42.2", location: "Napoli (NA) - Campania", desc: "Etichetta Bronzo FIDAL. Maratona completa attraverso i luoghi simbolo partenopei.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Reggia-Reggia Mezza Maratona Internazionale di Caserta", dist: "21.1", location: "Caserta (CE) - Campania", desc: "Percorso suggestivo con passaggio all'interno e nei pressi della Reggia di Caserta.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Emilia Romagna
-                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra della celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra delle celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Rovigo in Love Half Marathon", dist: "21.1", location: "Rovigo (RO) - Veneto", desc: "Percorso pianeggiante nel centro storico polesano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "La Mezza del Marchesato", dist: "21.1", location: "Saluzzo (CN) - Piemonte", desc: "Tracciato vallonato ai piedi del Monviso.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Verdi Marathon", dist: "42.2", location: "Salsomaggiore Terme (PR) - Emilia Romagna", desc: "Tracciato che unisce i luoghi verdiani tra colline e parchi termali.", shoe: "Brooks Glycerin 23 GTS" },
@@ -710,15 +684,11 @@
                     { name: "Ravenna Half Marathon / Maratona di Ravenna Città d'Arte", dist: "42.2", location: "Ravenna (RA) - Emilia Romagna", desc: "Etichetta Argento FIDAL. Spettacolare maratona d'arte tra i monumenti UNESCO.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Tin Bota Romagna Half Marathon", dist: "21.1", location: "Forlì (FC) - Emilia Romagna", desc: "Tracciato podistico romagnolo.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Mezza Maratona del Tricolore / Maratona di Reggio Emilia", dist: "42.2", location: "Reggio nell'Emilia (RE) - Emilia Romagna", desc: "Etichetta Argento FIDAL. Storica e velocissima maratona invernale.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Friuli Venezia Giulia
                     { name: "Maratonina Comune di Brugnera - Alto Livenza", dist: "21.1", location: "Brugnera (PN) - Friuli Venezia Giulia", desc: "Tracciato pianeggiante tra i parchi e i fiumi pordenonesi.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Trieste 42K / Trieste 21K", dist: "42.2", location: "Trieste (TS) - Friuli Venezia Giulia", desc: "Percorso spettacolare sul lungomare di Trieste con arrivo in Piazza Unità d'Italia.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Maratonina Citta' di Udine", dist: "21.1", location: "Udine (UD) - Friuli Venezia Giulia", desc: "Etichetta Bronzo FIDAL. Mezza maratona internazionale veloce nel centro friulano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Maratonina Internazionale dei Borghi città di Pordenone", dist: "21.1", location: "Pordenone (PN) - Friuli Venezia Giulia", desc: "Percorso nei borghi storici pordenonesi.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Mezza Maratona Città di Palmanova", dist: "21.1", location: "Palmanova (UD) - Friuli Venezia Giulia", desc: "Etichetta Bronzo FIDAL. Celebre percorso attorno e dentro la fortezza stellata di Palmanova.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Lazio
                     { name: "Maratona Maga Circe", dist: "42.2", location: "San Felice Circeo (LT) - Lazio", desc: "Etichetta Bronzo FIDAL. Tracciato costiero mozzafiato tra mare e promontorio.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Corri Fregene Half Marathon", dist: "21.1", location: "Fiumicino (RM) - Lazio", desc: "Percorso pianeggiante sul litorale romano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "RomaOstia Half Marathon", dist: "21.1", location: "Roma / Ostia (RM) - Lazio", desc: "Etichetta Oro FIDAL. La mezza maratona più partecipata d'Italia, dritta e veloce verso il mare.", shoe: "Mizuno Wave Neo Vista 2 (Reattiva)" },
@@ -726,12 +696,8 @@
                     { name: "Mezza Maratona di Latina", dist: "21.1", location: "Latina (LT) - Lazio", desc: "Tracciato pianeggiante pontino.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Rome Half Marathon", dist: "21.1", location: "Roma (RM) - Lazio", desc: "Etichetta Oro FIDAL. Circuito internazionale nel cuore della Capitale.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Fiumicino Half Marathon", dist: "21.1", location: "Fiumicino (RM) - Lazio", desc: "Tracciato scorrevole sul litorale.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Liguria
                     { name: "Mezza Maratona Int.le di Genova", dist: "21.1", location: "Genova (GE) - Liguria", desc: "Etichetta Bronzo FIDAL. Tracciato spettacolare tra il Porto Antico e la Sopraelevata.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Andersenrun La Mezza tra le Baie", dist: "21.1", location: "Sestri Levante (GE) - Liguria", desc: "Percorso marino tra Baia delle Favole e Baia del Silenzio.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Lombardia
                     { name: "Mezza Maratona sul Brembo", dist: "21.1", location: "Dalmine (BG) - Lombardia", desc: "Classica invernale pianeggiante lungo la ciclabile del fiume Brembo.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Bergamo21", dist: "21.1", location: "Bergamo (BG) - Lombardia", desc: "Percorso affascinante tra la Bergamo Bassa e le mura storiche di Città Alta.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Novara Half Marathon", dist: "21.1", location: "Novara (NO) - Piemonte", desc: "Tracciato cittadino novarese.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -751,8 +717,6 @@
                     { name: "Milano21", dist: "21.1", location: "Milano (MI) - Lombardia", desc: "Etichetta Argento FIDAL. Veloce mezza maratona serale/autunnale tra i quartieri moderni di Milano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Mezza Maratona di Cremona", dist: "21.1", location: "Cremona (CR) - Lombardia", desc: "Etichetta Bronzo FIDAL. Percorso veloce con passaggio sotto il Torrazzo.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Como Lake Half Marathon", dist: "21.1", location: "Como (CO) - Lombardia", desc: "Suggestivo tracciato lungolago sul ramo comasco del Lario.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Marche
                     { name: "Maratonina Di Centobuchi", dist: "21.1", location: "Monteprandone (AP) - Marche", desc: "Storica e partecipata mezza maratona nella vallata del Tronto.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Stracivitanova", dist: "21.1", location: "Civitanova Marche (MC) - Marche", desc: "Etichetta Argento FIDAL. Classica sul lungomare di Civitanova.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Half Marathon La Mezza del Metauro", dist: "21.1", location: "Fossombrone (PU) - Marche", desc: "Tracciato vallonato lungo la valle del fiume Metauro.", shoe: "Brooks Glycerin 23 GTS" },
@@ -763,8 +727,6 @@
                     { name: "Happy Run In PSE", dist: "21.1", location: "Porto Sant'Elpidio (FM) - Marche", desc: "Tracciato veloce sul lungomare elpidiense.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Half Marathon Riviera Palme 10 km Agonistica", dist: "21.1", location: "Grottammare (AP) - Marche", desc: "La classica mezza maratona sulla Riviera delle Palme.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Mezza Maratona di Ascoli", dist: "21.1", location: "Ascoli Piceno (AP) - Marche", desc: "Percorso spettacolare tra le meraviglie in travertino del centro storico.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Piemonte
                     { name: "Citta' di Vercelli Half Marathon", dist: "21.1", location: "Vercelli (VC) - Piemonte", desc: "Tracciato tra le risaie e le vie storiche vercellesi.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Derthona Half Marathon", dist: "21.1", location: "Tortona (AL) - Piemonte", desc: "Percorso collinare e cittadino tortonese.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Lago Maggiore Half Marathon / Marathon", dist: "42.2", location: "Verbania (VB) - Piemonte", desc: "Spettacolare evento interamente panoramico sul lungolago Maggiore.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -775,8 +737,6 @@
                     { name: "Una Corsa da Re 21km / Maratona Reale", dist: "42.2", location: "Venaria Reale (TO) - Piemonte", desc: "Percorso regale all'interno dei Giardini della Reggia di Venaria.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Mezza Maratona Terre d'Acqua Citta' di Trino", dist: "21.1", location: "Trino (VC) - Piemonte", desc: "Storica e velocissima mezza maratona piemontese.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Torino City Half Marathon / Torino City Marathon", dist: "42.2", location: "Torino (TO) - Piemonte", desc: "Etichetta Argento FIDAL. Maratona e mezza nel centro barocco di Torino.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Puglia
                     { name: "Maratonina dello Jonio", dist: "21.1", location: "Gallipoli (LE) - Puglia", desc: "Tracciato costiero ionico con passaggio nel borgo antico di Gallipoli.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Volkswagen Barletta Marathon", dist: "42.2", location: "Barletta (BT) - Puglia", desc: "Maratona cittadina sul litorale adriatico pugliese.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Mare&Sale Half Marathon", dist: "21.1", location: "Margherita di Savoia (BT) - Puglia", desc: "Percorso pianeggiante tra le saline più grandi d'Europa e il mare.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -787,8 +747,6 @@
                     { name: "Tranincorsa", dist: "21.1", location: "Trani (BT) - Puglia", desc: "Fascino adriatico con passaggio vicino alla magnifica Cattedrale.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Maratona della Grecia Salentina", dist: "42.2", location: "Calimera (LE) - Puglia", desc: "Maratona culturale attraverso i comuni della Grecìa Salentina.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Mezzamaratona Citta' di Monopoli", dist: "21.1", location: "Monopoli (BA) - Puglia", desc: "Tracciato costiero tra calette, ulivi e centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Sardegna
                     { name: "Mezza Maratona di Oristano", dist: "21.1", location: "Oristano (OR) - Sardegna", desc: "Percorso pianeggiante nel Campidano di Oristano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Mezza Maratona del Sulcis / Cammino Minerario", dist: "21.1", location: "Santadi (CA) - Sardegna", desc: "Tracciato naturalistico e minerario nel sud della Sardegna.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Olbia21K Straolbia", dist: "21.1", location: "Olbia (OT) - Sardegna", desc: "Percorso gallurese sul golfo di Olbia.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -796,8 +754,6 @@
                     { name: "Mezza Maratona della Ceramica Citta' di Assemini", dist: "21.1", location: "Assemini (CA) - Sardegna", desc: "Tracciato campidanese nella patria della ceramica sarda.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Maratonina Citta' di Uta", dist: "21.1", location: "Uta (CA) - Sardegna", desc: "Percorso pianeggiante nel sud Sardegna.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Cagliari Respira (Mezza Maratona Int.le Citta' di Cagliari)", dist: "21.1", location: "Cagliari (CA) - Sardegna", desc: "Spettacolare mezza maratona sul lungomare del Poetto e nel centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Sicilia
                     { name: "Mezza Maratona Eufemio da Messina / Maratona Antonello", dist: "42.2", location: "Messina (ME) - Sicilia", desc: "Percorso sullo Stretto di Messina.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Straragusa / Maratona di Ragusa", dist: "42.2", location: "Ragusa (RG) - Sicilia", desc: "Tracciato barocco tra Ragusa Ibla e Ragusa Superiore con dislivelli caratteristici.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Maratonina dei Nebrodi", dist: "21.1", location: "Sant'Agata di Militello (ME) - Sicilia", desc: "Percorso costiero nebroideo.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -822,8 +778,6 @@
                     { name: "Maratonina del Golfo", dist: "21.1", location: "Gela (CL) - Sicilia", desc: "Tracciato costiero nel golfo di Gela.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Naturosa Catania Marathon (21km / 42km)", dist: "42.2", location: "Catania (CT) - Sicilia", desc: "Spettacolare maratona barocca tra Via Etnea, Piazza Duomo e l'Etna.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "VIII Half Marathon Arancia di Ribera D.O.P.", dist: "21.1", location: "Ribera (AG) - Sicilia", desc: "Percorso enogastronomico tra gli agrumeti di Ribera.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Toscana
                     { name: "World Running Academy Half / White Marble Marathon", dist: "42.2", location: "Carrara (MS) - Toscana", desc: "La famosa maratona del marmo, con vista sulle cave apuane.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Maratona del Mugello", dist: "42.2", location: "Borgo San Lorenzo (FI) - Toscana", desc: "La maratona più antica d'Italia, immersa nel verde e nelle colline del Mugello.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Maratonina Città di Prato Prato Half Marathon", dist: "21.1", location: "Prato (PO) - Toscana", desc: "Tracciato storico laniero toscano.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -833,21 +787,13 @@
                     { name: "ESTRA Firenze Marathon", dist: "42.2", location: "Firenze (FI) - Toscana", desc: "Etichetta Oro FIDAL. Una delle maratone d'arte più affascinanti al mondo tra i lungarni.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Mezza Maratona Giuseppe Cerone Citta' di San Miniato", dist: "21.1", location: "San Miniato (PI) - Toscana", desc: "Percorso collinare nella terra del celebre tartufo bianco.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Mezza Maratona di Pisa La Pisanina / Maratona di Pisa", dist: "42.2", location: "Pisa (PI) - Toscana", desc: "Etichetta Bronzo FIDAL. Veloce maratona d'inverno con arrivo in Piazza dei Miracoli.", shoe: "Brooks Glycerin 23 GTS" },
-
-                    // Trentino Alto Adige
                     { name: "Lake Garda 42", dist: "42.2", location: "Arco (TN) / Limone sul Garda (BS) - Trentino / Lombardia", desc: "Straordinario evento internazionale lungo le sponde settentrionali del Lago di Garda.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Dolomitica Run Half Marathon Val Rendena", dist: "21.1", location: "Pinzolo (TN) - Trentino", desc: "Etichetta Bronzo FIDAL. Percorso alpino immerso nelle Dolomiti della Val Rendena.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Trento Half Marathon", dist: "21.1", location: "Trento (TN) - Trentino", desc: "Etichetta Argento FIDAL. Veloce mezza maratona autunnale nel centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Umbria
                     { name: "Terni Half Marathon / Mezza e Maratona di San Valentino", dist: "42.2", location: "Terni (TR) - Umbria", desc: "Percorso romantico e naturalistico vicino alla Cascata delle Marmore.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Strasimeno Marathon / Half Marathon", dist: "42.2", location: "Castiglione del Lago (PG) - Umbria", desc: "La leggendaria maratona che compie l'intero giro attorno al Lago Trasimeno.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Mezza Maratona Citta' di Foligno", dist: "21.1", location: "Foligno (PG) - Umbria", desc: "Tracciato pianeggiante nella valle Umbra.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Valle d'Aosta
                     { name: "Aosta 21K Half Marathon", dist: "21.1", location: "Aosta (AO) - Valle d'Aosta", desc: "Percorso alpino con vista sui monumenti romani di Aosta.", shoe: "Mizuno Wave Neo Vista 2" },
-
-                    // Veneto
                     { name: "Romeo & Giulietta Run Half Marathon", dist: "21.1", location: "Verona (VR) - Veneto", desc: "Etichetta Oro FIDAL. Romantico arrivo all'interno dell'Arena di Verona.", shoe: "Mizuno Wave Neo Vista 2 (Reattiva)" },
                     { name: "Maratonina della Vittoria", dist: "21.1", location: "Vittorio Veneto (TV) - Veneto", desc: "Tracciato storico tra le colline trevigiane.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Dogi's Half Marathon", dist: "21.1", location: "Fiesso d'Artico (VE) - Veneto", desc: "Percorso d'arte e ville venete lungo la Riviera del Brenta.", shoe: "Mizuno Wave Neo Vista 2" },
@@ -1062,7 +1008,7 @@
             determineCurrentWeekIndex() {
                 if (!this.fullPlan || !this.fullPlan.weeks) return;
                 let today = new Date(); today.setHours(0,0,0,0);
-                
+
                 let foundIndex = 0;
                 for (let i = 0; i < this.fullPlan.weeks.length; i++) {
                     let w = this.fullPlan.weeks[i];
@@ -1070,7 +1016,7 @@
                         let firstDayDate = new Date(w.days[0].dateKey);
                         let lastDayDate = new Date(w.days[w.days.length - 1].dateKey);
                         lastDayDate.setHours(23,59,59,999);
-                        
+
                         if (today >= firstDayDate && today <= lastDayDate) {
                             foundIndex = i;
                             break;
@@ -1597,7 +1543,6 @@
                 });
             }
 
-            // --- COACH ADATTIVO: VALUTAZIONE STATO FISICO, INFORTUNIO MIRATO & RIENTRO GRADUALE ---
             applyPostWorkoutAdaptation(feeling, notesText, selectedZone) {
                 const textLower = (notesText || "").toLowerCase();
                 const injuryKeywords = ["infortunio", "strappo", "stiramento", "tendinite", "fascite", "fermarmi", "stop"];
@@ -1620,7 +1565,6 @@
                     const upcoming = this.getUpcomingSessions(4);
                     if (upcoming.length === 0) return null;
 
-                    // Prime 2 sedute: stop/riposo protettivo; successive 2: rientro graduale (50% e 70%)
                     upcoming.forEach((item, idx) => {
                         const s = item.dayObj;
                         const origKm = s.km || 6;
@@ -1716,7 +1660,7 @@
             renderDashboard() {
                 document.getElementById('user-display').innerText = `${this.profile.raceType ? this.profile.raceType.toUpperCase() : 'ATLETA'} - ${this.profile.age || ''} anni`;
                 document.getElementById('dashboard-avatar').src = this.avatarUrl;
-                
+
                 const tierBadge = document.getElementById('user-tier-badge');
                 const trialBanner = document.getElementById('trial-countdown-banner');
 
@@ -1728,7 +1672,7 @@
                     let daysLeft = this.getTrialDaysRemaining();
                     tierBadge.innerText = `Prova VIP (${daysLeft}g) 🎁`;
                     tierBadge.className = "text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer";
-                    
+
                     document.getElementById('trial-days-remaining-text').innerText = `Ti restano ${daysLeft} giorni di prova gratuita.`;
                     trialBanner.classList.remove('hidden');
                 } else if (this.profile.vip_requested) {
@@ -1835,7 +1779,7 @@
                 document.getElementById('detail-feeling').value = dayObj.feeling || "gestibile";
                 document.getElementById('detail-injury-zone').value = dayObj.injuryZone || "arco_piede";
                 this.handleFeelingChange();
-                
+
                 const badge = document.getElementById('detail-completed-badge');
                 const btnComp = document.getElementById('btn-toggle-complete');
                 if (dayObj.completed) {
@@ -1851,15 +1795,15 @@
 
                 const isUltraOrLong = (dayObj.km > 22 || (dayObj.title.includes('Gara') && dayObj.km > 22));
                 const showNutrition = (dayObj.km > 14 || dayObj.title.includes('Gara'));
-                
+
                 document.getElementById('nutrition-strategy-box').classList.toggle('hidden', !showNutrition);
-                
+
                 if (showNutrition) {
                     const nutritionContainer = document.getElementById('nutrition-plan-text');
                     let kmTot = dayObj.km;
-                    
+
                     let planHtml = `<div class="space-y-1.5 font-medium">`;
-                    
+
                     if (!isUltraOrLong) {
                         planHtml += `<p class="text-emerald-300 font-bold border-b border-emerald-500/20 pb-1">💧 Ristori & Gel Essential (${kmTot} km):</p>`;
                         if (kmTot >= 14 && kmTot <= 22) {
@@ -1871,7 +1815,7 @@
                     } else {
                         let stepKm = kmTot > 30 ? 10 : 7;
                         planHtml += `<p class="text-amber-300 font-bold border-b border-amber-500/20 pb-1">⏱️ Tabella di Marcia Avanzata Dolce/Salato (${kmTot} km):</p>`;
-                        
+
                         for (let k = stepKm; k < kmTot; k += stepKm) {
                             let isSecondHalf = k >= (kmTot * 0.45);
                             if (!isSecondHalf) {
@@ -1882,7 +1826,7 @@
                         }
                         planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>🏁 <strong>Arrivo (${kmTot} km)</strong>:</span> <span class="text-amber-400 font-bold">Recupero finale e reidratazione!</span></div>`;
                     }
-                    
+
                     planHtml += `</div>`;
                     nutritionContainer.innerHTML = planHtml;
                 }
@@ -1992,7 +1936,7 @@
                 dayObj.km = raceKm;
                 dayObj.title = "🏅 Partecipazione a Gara";
                 dayObj.instructions = `• Gara completata con successo.\n• Chilometri registrati: ${raceKm} km.`;
-                
+
                 let shoeObj = this.shoes.length > 0 ? this.shoes[0] : null;
                 if (shoeObj) {
                     dayObj.shoe = shoeObj.name;
@@ -2035,14 +1979,14 @@
             analyzeRaceWithAI() {
                 const nameInput = document.getElementById('race-name').value.trim().toLowerCase();
                 const previewBox = document.getElementById('ai-race-preview');
-                
+
                 if (!nameInput) {
                     alert("Inserisci il nome della gara o la località da cercare.");
                     return;
                 }
 
-                let foundRace = this.fidalMarcheDatabase.find(r => 
-                    r.name.toLowerCase().includes(nameInput) || 
+                let foundRace = this.fidalMarcheDatabase.find(r =>
+                    r.name.toLowerCase().includes(nameInput) ||
                     r.location.toLowerCase().includes(nameInput)
                 );
 
@@ -2063,7 +2007,7 @@
             applyAnalyzedRace() {
                 if (!this.tempAnalyzedRace) return;
                 document.getElementById('race-name').value = this.tempAnalyzedRace.name;
-                
+
                 const distSelect = document.getElementById('race-dist-select');
                 let dStr = this.tempAnalyzedRace.dist;
                 if (["9", "10", "11", "12", "15", "20", "21.1", "42.2"].includes(dStr)) {
@@ -2073,7 +2017,7 @@
                     document.getElementById('race-dist-custom').value = dStr;
                     document.getElementById('field-custom-dist').classList.remove('hidden');
                 }
-                
+
                 document.getElementById('ai-race-preview').classList.add('hidden');
                 alert("✨ Informazioni sul tracciato applicate! Scegli la data esatta in cui intendi correrla e clicca su '+ Aggiungi in Agenda VIP'.");
             }
@@ -2097,11 +2041,11 @@
             openSettings() {
                 document.getElementById('settings-preview-avatar').src = this.avatarUrl;
                 this.renderShoesSettings();
-                
+
                 if (this.profile && this.profile.created_at) {
                     let daysLeft = this.getTrialDaysRemaining();
-                    let noteText = this.profile.is_vip ? 
-                        "✅ Account VIP permanente attivato." : 
+                    let noteText = this.profile.is_vip ?
+                        "✅ Account VIP permanente attivato." :
                         `⏳ Prova VIP attiva: ti restano <strong>${daysLeft} giorni</strong> di prova gratuita. Fai una donazione di 3€ per renderlo permanente!`;
                     document.getElementById('settings-trial-status-note').innerHTML = noteText;
                 }
@@ -2138,8 +2082,8 @@
                 document.getElementById('ai-preview-category').innerText = "Analisi IA in corso... 🔄";
                 setTimeout(() => {
                     let cat = "Lungo / Massimo Ammortizzamento 🟢", max = 750, desc = "Ottima protezione ammortizzata.";
-                    if (nameInput.toLowerCase().includes('superblast') || nameInput.toLowerCase().includes('neo vista') || nameInput.toLowerCase().includes('glycerin')) { 
-                        cat = "Lavori Veloci / Fartlek 🔵"; max = 600; desc = "Reattiva per ripetute e ritmi medi."; 
+                    if (nameInput.toLowerCase().includes('superblast') || nameInput.toLowerCase().includes('neo vista') || nameInput.toLowerCase().includes('glycerin')) {
+                        cat = "Lavori Veloci / Fartlek 🔵"; max = 600; desc = "Reattiva per ripetute e ritmi medi.";
                     }
                     this.tempAnalyzedShoe = { name: nameInput, category: cat, km: 0, maxKm: max, description: desc };
                     document.getElementById('ai-preview-category').innerText = `Categoria: ${cat}`;
@@ -2175,10 +2119,10 @@
                 });
             }
 
-            deleteShoe(idx) { 
-                this.shoes.splice(idx, 1); 
-                this.saveData(); 
-                this.renderShoesSettings(); 
+            deleteShoe(idx) {
+                this.shoes.splice(idx, 1);
+                this.saveData();
+                this.renderShoesSettings();
             }
 
             saveSettings() { this.saveData(); this.closeSettings(); alert("Impostazioni salvate!"); }
