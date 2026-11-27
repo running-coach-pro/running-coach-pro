@@ -667,7 +667,7 @@
                     { name: "Neapolis Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Tracciato storico tra le bellezze e le strade di Napoli.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Neapolis Marathon", dist: "42.2", location: "Napoli (NA) - Campania", desc: "Etichetta Bronzo FIDAL. Maratona completa attraverso i luoghi simbolo partenopei.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Reggia-Reggia Mezza Maratona Internazionale di Caserta", dist: "21.1", location: "Caserta (CE) - Campania", desc: "Percorso suggestivo con passaggio all'interno e nei pressi della Reggia di Caserta.", shoe: "Brooks Glycerin 23 GTS" },
-                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra della celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra delle celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Rovigo in Love Half Marathon", dist: "21.1", location: "Rovigo (RO) - Veneto", desc: "Percorso pianeggiante nel centro storico polesano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "La Mezza del Marchesato", dist: "21.1", location: "Saluzzo (CN) - Piemonte", desc: "Tracciato vallonato ai piedi del Monviso.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Verdi Marathon", dist: "42.2", location: "Salsomaggiore Terme (PR) - Emilia Romagna", desc: "Tracciato che unisce i luoghi verdiani tra colline e parchi termali.", shoe: "Brooks Glycerin 23 GTS" },
@@ -1561,14 +1561,47 @@
                 }
             }
 
+            hasAnyInjuryAdaptationInPlan(currentDayObj) {
+                if (currentDayObj && Array.isArray(currentDayObj.preAdaptationBackup) && currentDayObj.preAdaptationBackup.length > 0) {
+                    return true;
+                }
+                if (currentDayObj && (currentDayObj.feeling === "infortunio" || (currentDayObj.skipped && currentDayObj.title.includes("Infortunio")))) {
+                    return true;
+                }
+                if (this.fullPlan && Array.isArray(this.fullPlan.weeks)) {
+                    return this.fullPlan.weeks.some(w =>
+                        w.days.some(d =>
+                            (Array.isArray(d.preAdaptationBackup) && d.preAdaptationBackup.length > 0) ||
+                            d.title.includes("Stop Infortunio") ||
+                            d.title.includes("Rientro Graduale")
+                        )
+                    );
+                }
+                return false;
+            }
+
             cancelInjuryStop() {
-                if (this.activeDayIndex === null) return;
+                if (this.activeDayIndex === null || !this.fullPlan || !this.fullPlan.weeks) return;
                 const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const paces = this.calculatePaces();
 
                 let restoredCount = 0;
 
-                if (dayObj.preAdaptationBackup && Array.isArray(dayObj.preAdaptationBackup)) {
-                    dayObj.preAdaptationBackup.forEach(b => {
+                // Cerca backup sulla seduta corrente oppure su qualsiasi altra seduta del piano
+                const backupSources = [];
+                if (Array.isArray(dayObj.preAdaptationBackup)) {
+                    backupSources.push(dayObj);
+                }
+                this.fullPlan.weeks.forEach(w => {
+                    w.days.forEach(d => {
+                        if (d !== dayObj && Array.isArray(d.preAdaptationBackup)) {
+                            backupSources.push(d);
+                        }
+                    });
+                });
+
+                backupSources.forEach(src => {
+                    src.preAdaptationBackup.forEach(b => {
                         const target = this.fullPlan.weeks[b.wIdx] && this.fullPlan.weeks[b.wIdx].days[b.dIdx];
                         if (target) {
                             target.title = b.title;
@@ -1579,10 +1612,23 @@
                             restoredCount++;
                         }
                     });
-                    dayObj.preAdaptationBackup = null;
-                }
+                    src.preAdaptationBackup = null;
+                });
 
-                // Ripristina anche la seduta corrente se era stata impostata su stop infortunio o errore
+                // Ripristina eventuali sedute ancora segnate come Stop Infortunio o Rientro Graduale
+                this.fullPlan.weeks.forEach(w => {
+                    w.days.forEach(d => {
+                        if (d.title.includes("Stop Infortunio") || d.title.includes("Rientro Graduale")) {
+                            const fallbackKm = d.km > 0 ? d.km : 6;
+                            d.skipped = false;
+                            d.km = fallbackKm;
+                            d.title = "Corsa Lenta Rigenerante (Fondo Lento)";
+                            d.instructions = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${fallbackKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
+                            restoredCount++;
+                        }
+                    });
+                });
+
                 if (dayObj.skipped && dayObj.title.includes("Infortunio")) {
                     dayObj.skipped = false;
                 }
@@ -1597,7 +1643,7 @@
                 this.openDetail(this.activeDayIndex);
 
                 if (restoredCount > 0) {
-                    alert(`↩️ Stop infortunio annullato: ripristinate ${restoredCount} sedute successive allo stato precedente!`);
+                    alert(`↩️ Stop infortunio annullato: ripristinate ${restoredCount} sedute allo stato regolare!`);
                 } else {
                     alert("↩️ Stato fisico reimpostato su 'Faticoso ma gestibile'.");
                 }
@@ -1845,8 +1891,7 @@
                 document.getElementById('detail-injury-zone').value = dayObj.injuryZone || "arco_piede";
                 this.handleFeelingChange();
 
-                const hasBackupOrStop = Boolean(dayObj.preAdaptationBackup) || (dayObj.skipped && dayObj.title.includes("Infortunio")) || dayObj.feeling === "infortunio";
-                document.getElementById('btn-cancel-injury-stop').classList.toggle('hidden', !hasBackupOrStop);
+                document.getElementById('btn-cancel-injury-stop').classList.toggle('hidden', !this.hasAnyInjuryAdaptationInPlan(dayObj));
 
                 const badge = document.getElementById('detail-completed-badge');
                 const btnComp = document.getElementById('btn-toggle-complete');
