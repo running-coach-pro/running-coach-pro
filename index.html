@@ -667,7 +667,7 @@
                     { name: "Neapolis Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Tracciato storico tra le bellezze e le strade di Napoli.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "Neapolis Marathon", dist: "42.2", location: "Napoli (NA) - Campania", desc: "Etichetta Bronzo FIDAL. Maratona completa attraverso i luoghi simbolo partenopei.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Reggia-Reggia Mezza Maratona Internazionale di Caserta", dist: "21.1", location: "Caserta (CE) - Campania", desc: "Percorso suggestivo con passaggio all'interno e nei pressi della Reggia di Caserta.", shoe: "Brooks Glycerin 23 GTS" },
-                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra delle celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra della celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Rovigo in Love Half Marathon", dist: "21.1", location: "Rovigo (RO) - Veneto", desc: "Percorso pianeggiante nel centro storico polesano.", shoe: "Mizuno Wave Neo Vista 2" },
                     { name: "La Mezza del Marchesato", dist: "21.1", location: "Saluzzo (CN) - Piemonte", desc: "Tracciato vallonato ai piedi del Monviso.", shoe: "Brooks Glycerin 23 GTS" },
                     { name: "Verdi Marathon", dist: "42.2", location: "Salsomaggiore Terme (PR) - Emilia Romagna", desc: "Tracciato che unisce i luoghi verdiani tra colline e parchi termali.", shoe: "Brooks Glycerin 23 GTS" },
@@ -1438,8 +1438,8 @@
                                 title = "Lungo di Rifinitura Pre-Gara";
                                 desc = `• Seduta leggera pre-gara a ritmo controllato (${paces.slow}/km) con ultimi 2 km a ritmo gara (${paces.race}/km).\n• Distanza Obiettivo: ${sessionKm} km.`;
                             } else {
-                                title = isUltra ? "Lungo Endurance Ultra (Metodo 9+1)" : "Lungo Specifico (Metodo 9+1 Protettivo)";
-                                desc = `• Modalità Time on Feet: Alterna 9 min corsa lenta (${paces.slow}/km) e 1 min camminata attiva.\n• Distanza Obiettivo: ${sessionKm} km.`;
+                                title = isUltra ? "Lungo Endurance Ultra (9+1 Indicativo)" : "Lungo Specifico (9+1 Indicativo)";
+                                desc = `• Ritmo base consigliato: corsa lenta (${paces.slow}/km) per ${sessionKm} km.\n• Spunto indicativo (non obbligatorio): se ti fa comodo o senti il bisogno di rifiatare, puoi alternare circa 9' di corsa e 1' di camminata attiva o agganciarti ai ristori.`;
                             }
                             if (this.shoes.some(s => s.category && s.category.includes('Lungo'))) {
                                 defaultShoe = this.shoes.find(s => s.category.includes('Lungo')).name;
@@ -1587,7 +1587,6 @@
 
                 let restoredCount = 0;
 
-                // Cerca backup sulla seduta corrente oppure su qualsiasi altra seduta del piano
                 const backupSources = [];
                 if (Array.isArray(dayObj.preAdaptationBackup)) {
                     backupSources.push(dayObj);
@@ -1615,7 +1614,6 @@
                     src.preAdaptationBackup = null;
                 });
 
-                // Ripristina eventuali sedute ancora segnate come Stop Infortunio o Rientro Graduale
                 this.fullPlan.weeks.forEach(w => {
                     w.days.forEach(d => {
                         if (d.title.includes("Stop Infortunio") || d.title.includes("Rientro Graduale")) {
