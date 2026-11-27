@@ -405,9 +405,19 @@
                     <p id="detail-instructions" class="leading-relaxed bg-slate-900 p-2.5 rounded-xl border border-slate-700 mt-1 whitespace-pre-line text-[11px]"></p>
                 </div>
 
-                <div>
-                    <label class="block text-slate-400 uppercase font-semibold text-[10px] mb-1">Diario (Note)</label>
-                    <textarea id="detail-notes" rows="2" class="w-full p-2 bg-slate-900 rounded-xl border border-slate-700 text-white text-xs" placeholder="Sensazioni..."></textarea>
+                <!-- COACH ADATTIVO POST-ALLENAMENTO -->
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-emerald-500/30 space-y-2">
+                    <label class="block text-emerald-400 uppercase font-bold text-[10px]">🧠 Sensazione Fisica Post-Allenamento (Coach AI)</label>
+                    <select id="detail-feeling" class="w-full p-2 bg-slate-800 rounded-xl border border-slate-700 text-white text-xs">
+                        <option value="ottimo">🟢 Ottimo / Gambe fresche</option>
+                        <option value="gestibile" selected>🔵 Faticoso ma gestibile</option>
+                        <option value="stanco">🟡 Stanco / Gambe pesanti (alleggerisci prossime sedute)</option>
+                        <option value="fastidio">🔴 Fastidio / Dolore fisico (tutela carico & infortuni)</option>
+                    </select>
+                    <div>
+                        <label class="block text-slate-400 uppercase font-semibold text-[10px] mb-1">Diario (Note)</label>
+                        <textarea id="detail-notes" rows="2" class="w-full p-2 bg-slate-800 rounded-xl border border-slate-700 text-white text-xs" placeholder="Sensazioni, polpaccio, arco plantare, stanchezza..."></textarea>
+                    </div>
                 </div>
             </div>
 
@@ -1163,19 +1173,46 @@
                 let racePaceSec = totalSec / distanceKm;
                 if (racePaceSec < 210) racePaceSec = 300;
 
-                let slowOffset = 55;
-                if (age > 45) slowOffset += 15;
-                if (build === 'pesante' || weight > 80) slowOffset += 15;
+                if (raceType === 'custom_km' || raceType === 'ultra_km' || raceType === 'ultra_time') {
+                    let baseRef = level === 'evoluto' ? 285 : level === 'intermedio' ? 325 : 365;
+                    if (age > 45) baseRef += Math.round((age - 45) * 1.2);
+                    if (build === 'pesante' || weight > 82) baseRef += 18;
+                    else if (build === 'medio' && weight > 75) baseRef += 8;
+                    if (raceType === 'ultra_km' || raceType === 'ultra_time') baseRef += 25;
+                    racePaceSec = baseRef;
+                }
+
+                let slowOffset = 50;
+                if (age >= 45 && age < 55) slowOffset += 12;
+                else if (age >= 55) slowOffset += 20;
+
+                if (build === 'pesante' || weight >= 82) slowOffset += 15;
+                else if (build === 'medio' && weight >= 75) slowOffset += 7;
+
                 if (level === 'principiante') slowOffset += 15;
+                else if (level === 'evoluto') slowOffset -= 8;
+
+                if (raceType === 'marathon') slowOffset = Math.max(25, slowOffset - 20);
+                if (raceType === 'ultra_km' || raceType === 'ultra_time') slowOffset = Math.max(15, slowOffset - 30);
 
                 let slowPaceSec = racePaceSec + slowOffset;
+                let tempoPaceSec = Math.max(215, racePaceSec + Math.round(slowOffset * 0.35));
 
-                let intervalFastSec = Math.max(210, racePaceSec - 15);
-                let intervalMediumSec = Math.max(220, racePaceSec - 5);
+                let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 14 : 10;
+                let medDelta = level === 'evoluto' ? 8 : level === 'intermedio' ? 5 : 2;
+
+                if (raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
+                    fastDelta = Math.max(8, fastDelta - 6);
+                    medDelta = Math.max(0, medDelta - 4);
+                }
+
+                let intervalFastSec = Math.max(205, racePaceSec - fastDelta);
+                let intervalMediumSec = Math.max(215, racePaceSec - medDelta);
                 let intervalRecSec = slowPaceSec + 15;
 
                 return {
                     slow: this.formatSecondsToPace(slowPaceSec),
+                    tempo: this.formatSecondsToPace(tempoPaceSec),
                     race: this.formatSecondsToPace(racePaceSec),
                     intervalFast: this.formatSecondsToPace(intervalFastSec),
                     intervalMedium: this.formatSecondsToPace(intervalMediumSec),
@@ -1248,18 +1285,29 @@
                 const age = parseInt(document.getElementById('profile-age').value) || 40;
                 const weight = parseFloat(document.getElementById('profile-weight').value) || 70;
                 const build = document.getElementById('profile-build').value;
-                
-                let baseKm = 22;
+                const level = document.getElementById('profile-level').value;
+
                 let isUltra = (raceType === 'ultra_km' || raceType === 'ultra_time');
-                
-                if (raceType === 'half' || raceType === 'marathon' || raceType === 'custom_km') {
-                    baseKm = 28;
-                } else if (isUltra) {
-                    baseKm = 35;
-                }
+                let isLongRoad = (raceType === 'half' || raceType === 'marathon' || raceType === 'custom_km');
+
+                let baseKm = 20;
+                if (raceType === '5k') baseKm = 18;
+                else if (raceType === '10k') baseKm = 22;
+                else if (raceType === 'half') baseKm = 27;
+                else if (raceType === 'custom_km') {
+                    let cKm = parseFloat(document.getElementById('profile-custom-km-input').value) || 25;
+                    baseKm = Math.max(22, Math.min(36, Math.round(cKm * 1.15)));
+                } else if (raceType === 'marathon') baseKm = 32;
+                else if (isUltra) baseKm = 36;
+
+                if (level === 'intermedio') baseKm += 4;
+                else if (level === 'evoluto') baseKm += 9;
+
+                if (selectedDays.length <= 3) baseKm = Math.round(baseKm * 0.85);
+                else if (selectedDays.length >= 5) baseKm = Math.round(baseKm * 1.10);
 
                 if (build === 'pesante' || age > 50) {
-                    if (!isUltra) baseKm = Math.max(20, baseKm - 4);
+                    if (!isUltra) baseKm = Math.max(18, baseKm - 3);
                 }
 
                 const paces = this.calculatePaces();
@@ -1270,7 +1318,7 @@
                     age: age,
                     weight: weight,
                     build: build,
-                    level: document.getElementById('profile-level').value,
+                    level: level,
                     raceType: raceType,
                     targetTime: targetInputStr,
                     weeksCount: weeksCount,
@@ -1279,44 +1327,102 @@
                     longDay: longDay
                 };
 
-                let weeks = [];
-                const qualityWorkouts = [
-                    { 
-                        name: "Ripetute Brevi (Velocità)", 
-                        calcKm: () => 4.5, 
-                        buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: 8 x 400m a ${p.intervalFast}/km (Recupero 1'30\" camminata).\n• Defaticamento: 1 km (Totale sessione: ${realKm} km).` 
-                    },
-                    { 
-                        name: "Fartlek Strutturato", 
-                        calcKm: () => 4.5, 
-                        buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: 6 x (1 min forte a ${p.intervalFast}/km / 1 min lento a ${p.slow}/km).\n• Defaticamento: 1 km (Totale sessione: ${realKm} km).` 
-                    },
-                    { 
-                        name: "Ripetute Medie (Soglia)", 
-                        calcKm: () => 6.0, 
-                        buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: 3 x 1000m a ${p.race}/km (Recupero 2 min attivo).\n• Defaticamento: 1 km (Totale sessione: ${realKm} km).` 
-                    },
-                    { 
-                        name: "Fartlek Piramidale", 
-                        calcKm: () => 5.5, 
-                        buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: Variazioni 1'-2'-3'-2'-1' a ritmo sostenuto (${p.intervalMedium}/km).\n• Defaticamento: 1 km (Totale sessione: ${realKm} km).` 
-                    },
-                    { 
-                        name: "Ripetute Lunghe", 
-                        calcKm: () => 7.0, 
-                        buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: 2 x 2000m a ${p.intervalMedium}/km (Recupero 2'30\").\n• Defaticamento: 1 km (Totale sessione: ${realKm} km).` 
-                    }
-                ];
+                const repsShort = level === 'evoluto' ? 10 : level === 'intermedio' ? 8 : 6;
+                const repsMed = level === 'evoluto' ? 5 : level === 'intermedio' ? 4 : 3;
+                const repsLong = level === 'evoluto' ? 3 : 2;
+                const hillReps = level === 'evoluto' ? 10 : level === 'intermedio' ? 8 : 6;
+
+                let qualityPool = [];
+
+                if (raceType === '5k' || raceType === '10k') {
+                    qualityPool = [
+                        {
+                            name: "Ripetute Brevi (Velocità & Brillantezza)",
+                            calcKm: () => +(3 + (repsShort * 0.4) + (repsShort * 0.15)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km) + 4 allunghi.\n• Blocco: ${repsShort} x 400m a ${p.intervalFast}/km (Recupero 1'30\" jogging/camminata).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Fartlek Strutturato (Cambi di Ritmo)",
+                            calcKm: () => level === 'evoluto' ? 8.5 : level === 'intermedio' ? 7.5 : 6.5,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '6' : '8'} x (1 min forte a ${p.intervalFast}/km + 1 min lento a ${p.slow}/km).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Forza & Salite Brevi (Potenza Muscolare)",
+                            calcKm: () => level === 'evoluto' ? 8.0 : level === 'intermedio' ? 7.0 : 6.0,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2.5 km in piano a ${p.slow}/km.\n• Blocco: ${hillReps} x 100m in salita moderata (5-6%) spingendo con frequenza, recupero discesa al passo + 1 km in piano a ritmo gara (${p.race}/km).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Ripetute Medie (Soglia & Ritmo Gara)",
+                            calcKm: () => +(3 + repsMed + (repsMed * 0.3)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.race}/km (Recupero 2 min attivo a ${p.intervalRec}/km).\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Fartlek Piramidale (Resistenza alla Velocità)",
+                            calcKm: () => level === 'evoluto' ? 9.0 : level === 'intermedio' ? 7.5 : 6.5,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: Variazioni 1'-2'-3'-2'-1' a ${p.intervalMedium}/km con recuperi uguali a ${p.slow}/km.\n• Defaticamento: 1 km lento (Totale sessione: ${realKm} km).`
+                        }
+                    ];
+                } else if (isLongRoad) {
+                    qualityPool = [
+                        {
+                            name: "Ripetute Medie (Soglia Aerobica)",
+                            calcKm: () => +(3.5 + repsMed + (repsMed * 0.3)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.intervalMedium}/km (Recupero 2 min a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Fartlek Collinare / Variazioni di Ritmo",
+                            calcKm: () => level === 'evoluto' ? 10.5 : level === 'intermedio' ? 9.0 : 7.5,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (2 min a ${p.tempo}/km su percorso mosso o variato + 2 min recupero a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Ripetute Lunghe (Tenuta Specifica)",
+                            calcKm: () => +(3.5 + (repsLong * 2) + (repsLong * 0.4)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsLong} x 2000m a ${p.race}/km (Recupero 2'30\" a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Corsa Media Progressiva (Controllo Ritmo)",
+                            calcKm: () => level === 'evoluto' ? 11.0 : level === 'intermedio' ? 9.5 : 8.0,
+                            buildDesc: (realKm, p) => `• Avvio: 2 km lenti (${p.slow}/km).\n• Parte Centrale: ${realKm - 3} km in progressione da ${p.tempo}/km fino a ritmo gara (${p.race}/km).\n• Chiusura: 1 km defaticamento (Totale sessione: ${realKm} km).`
+                        }
+                    ];
+                } else {
+                    qualityPool = [
+                        {
+                            name: "Fartlek Aerobico Lungo (Cambio Passo Controllato)",
+                            calcKm: () => level === 'evoluto' ? 12.0 : level === 'intermedio' ? 10.5 : 9.0,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2.5 km a ${p.slow}/km.\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di pendenza/ritmo.\n• Defaticamento: 1.5 km (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Forza Resistente / Collinare Costante",
+                            calcKm: () => level === 'evoluto' ? 12.5 : level === 'intermedio' ? 11.0 : 9.5,
+                            buildDesc: (realKm, p) => `• Percorso ondulato o salita dolce: ${realKm} km totali mantenendo frequenza di passo regolare (170 spm circa) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Ottimo per rafforzare tendini e stabilità plantare.`
+                        },
+                        {
+                            name: "Progressivo di Tenuta Ultra (Back-to-Back Prep)",
+                            calcKm: () => level === 'evoluto' ? 13.0 : level === 'intermedio' ? 11.5 : 9.5,
+                            buildDesc: (realKm, p) => `• Primi ${Math.round(realKm * 0.65)} km a ritmo ultra controllato (${p.slow}/km).\n• Ultimi ${Math.max(2, Math.round(realKm * 0.35))} km a ritmo medio-sostenuto (${p.tempo}/km) per allenare la tenuta a gambe stanche.`
+                        }
+                    ];
+                }
 
                 let startDate = new Date(); startDate.setHours(0,0,0,0);
                 const dayNameToIndex = { 'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3, 'Venerdì': 4, 'Sabato': 5, 'Domenica': 6 };
 
-                for (let w = 1; w <= weeksCount; w++) {
-                    let weekKm = baseKm + (w * 1.5);
-                    if (w % 4 === 0) weekKm *= 0.8;
+                let weeklyGrowth = isUltra ? 2.2 : isLongRoad ? 1.8 : 1.2;
 
-                    let longSessionKm = isUltra ? Math.min(28, Math.round(weekKm * 0.38)) : Math.min(22, Math.round(weekKm * 0.32));
-                    let maxInfrasettimanaleKm = Math.min(10, Math.round(longSessionKm * 0.55));
+                let weeks = [];
+                for (let w = 1; w <= weeksCount; w++) {
+                    let isDeloadWeek = (w % 4 === 0);
+                    let isTaperWeek = (w === weeksCount && weeksCount >= 4);
+
+                    let weekKm = baseKm + ((w - 1) * weeklyGrowth);
+                    if (isDeloadWeek) weekKm *= 0.80;
+                    if (isTaperWeek) weekKm *= 0.72;
+
+                    let longRatio = isUltra ? 0.40 : isLongRoad ? 0.35 : 0.30;
+                    let maxLongCap = isUltra ? 34 : raceType === 'marathon' ? 32 : raceType === 'half' ? 21 : raceType === 'custom_km' ? 26 : 16;
+                    let longSessionKm = Math.min(maxLongCap, Math.max(8, Math.round(weekKm * longRatio)));
+                    let maxInfrasettimanaleKm = Math.min(12, Math.max(6, Math.round(longSessionKm * 0.55)));
 
                     let firstWeekMonday = new Date(startDate);
                     let dow = firstWeekMonday.getDay();
@@ -1346,11 +1452,11 @@
 
                         let isLong = (dayName === longDay);
                         let isQuality = (dayName === qualityDay);
-                        
+
                         let sessionKm = Math.round(weekKm / selectedDays.length);
                         let title = "Corsa Lenta Rigenerante (Fondo Lento)";
                         let desc = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${sessionKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
-                        
+
                         let defaultShoe = this.shoes.length > 0 ? this.shoes[0].name : "Nessuna Scarpa";
 
                         if (matchedRaceForDay) {
@@ -1361,29 +1467,34 @@
                             desc = `• Gara Ufficiale (${matchedRaceForDay.name} - ${raceDistLabel} km).\n• Sostituzione forzata: nessun lungo di tabella pianificato in questa data.`;
                         } else if (isLong) {
                             sessionKm = longSessionKm;
-                            title = isUltra ? "Lungo Endurance Ultra (Metodo 9+1)" : "Lungo Specifico (Metodo 9+1 Protettivo)";
-                            desc = `• Modalità Time on Feet: Alterna 9 min corsa lenta (${paces.slow}/km) e 1 min camminata.\n• Distanza Obiettivo: ${sessionKm} km.`;
+                            if (isTaperWeek) {
+                                title = "Lungo di Rifinitura Pre-Gara";
+                                desc = `• Seduta leggera pre-gara a ritmo controllato (${paces.slow}/km) con ultimi 2 km a ritmo gara (${paces.race}/km).\n• Distanza Obiettivo: ${sessionKm} km.`;
+                            } else {
+                                title = isUltra ? "Lungo Endurance Ultra (Metodo 9+1)" : "Lungo Specifico (Metodo 9+1 Protettivo)";
+                                desc = `• Modalità Time on Feet: Alterna 9 min corsa lenta (${paces.slow}/km) e 1 min camminata attiva.\n• Distanza Obiettivo: ${sessionKm} km.`;
+                            }
                             if (this.shoes.some(s => s.category && s.category.includes('Lungo'))) {
                                 defaultShoe = this.shoes.find(s => s.category.includes('Lungo')).name;
                             }
                         } else if (isQuality) {
-                            let qWorkout = qualityWorkouts[(w - 1) % qualityWorkouts.length];
-                            sessionKm = qWorkout.calcKm();
-                            title = hasRaceThisWeek ? `Qualità (Scarico Pre-Gara): ${qWorkout.name}` : `Qualità: ${qWorkout.name}`;
+                            let qWorkout = qualityPool[(w - 1) % qualityPool.length];
+                            sessionKm = isTaperWeek ? Math.max(5, Math.round(qWorkout.calcKm() * 0.75)) : qWorkout.calcKm();
+                            title = (hasRaceThisWeek || isTaperWeek) ? `Qualità (Richiamo Brillantezza): ${qWorkout.name}` : `Qualità: ${qWorkout.name}`;
                             desc = qWorkout.buildDesc(sessionKm, paces);
                             if (this.shoes.some(s => s.category && s.category.includes('Veloci'))) {
                                 defaultShoe = this.shoes.find(s => s.category.includes('Veloci')).name;
                             }
                         } else {
                             sessionKm = Math.min(sessionKm, maxInfrasettimanaleKm);
-                            sessionKm = Math.max(6, sessionKm);
+                            sessionKm = Math.max(5, sessionKm);
                             desc = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${sessionKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
                         }
 
-                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "" };
+                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile" };
                     });
 
-                    let actualWeekKm = daysData.reduce((acc, d) => acc + d.km, 0);
+                    let actualWeekKm = +(daysData.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
                     weeks.push({ weekNumber: w, totalKm: actualWeekKm, days: daysData });
                 }
 
@@ -1396,6 +1507,72 @@
                 this.renderDashboard();
                 this.showScreen('screen-dashboard');
                 alert(`✨ Programma aggiornato con successo (${weeksCount} settimane)!`);
+            }
+
+            // --- COACH ADATTIVO: VALUTAZIONE STATO FISICO & PREVENZIONE SOVRACCARICO ---
+            applyPostWorkoutAdaptation(feeling, notesText) {
+                const textLower = (notesText || "").toLowerCase();
+                const painKeywords = ["dolore", "fastidio", "male", "fitta", "polpaccio", "arco", "plantare", "piede", "caviglia", "ginocchio", "schiena", "tendine", "infortunio"];
+                const fatigueKeywords = ["pesanti", "stanco", "stanca", "stanchezza", "affaticato", "affaticata", "esausto", "scarico", "sonno", "fatica"];
+
+                const hasPainSignal = (feeling === "fastidio") || painKeywords.some(k => textLower.includes(k));
+                const hasFatigueSignal = (feeling === "stanco") || fatigueKeywords.some(k => textLower.includes(k));
+
+                if (!hasPainSignal && !hasFatigueSignal) {
+                    return null;
+                }
+
+                let nextSession = null;
+                let nextWeekObj = null;
+
+                for (let wIdx = this.selectedWeekIndex; wIdx < this.fullPlan.weeks.length; wIdx++) {
+                    const weekObj = this.fullPlan.weeks[wIdx];
+                    const startD = (wIdx === this.selectedWeekIndex) ? this.activeDayIndex + 1 : 0;
+                    for (let dIdx = startD; dIdx < weekObj.days.length; dIdx++) {
+                        const cand = weekObj.days[dIdx];
+                        if (!cand.completed && !cand.skipped && !cand.title.includes("Gara")) {
+                            nextSession = cand;
+                            nextWeekObj = weekObj;
+                            break;
+                        }
+                    }
+                    if (nextSession) break;
+                }
+
+                if (!nextSession) return null;
+
+                const paces = this.calculatePaces();
+                const oldKm = nextSession.km;
+                const wasQuality = nextSession.title.toLowerCase().includes("qualità") || nextSession.title.toLowerCase().includes("ripetute") || nextSession.title.toLowerCase().includes("fartlek");
+
+                if (hasPainSignal) {
+                    const reducedKm = Math.max(4, +(oldKm * 0.75).toFixed(1));
+                    nextSession.km = reducedKm;
+                    nextSession.title = wasQuality ? "Corsa Lenta Protettiva (Stop Qualità)" : `${nextSession.title} (Carico Ridotto -25%)`;
+                    nextSession.instructions = `• Coach AI (Prevenzione Infortuni): Carico ridotto del 25% (${oldKm} km → ${reducedKm} km) per il fastidio segnalato.\n• Mantieni ritmo facile e controllato (${paces.slow}/km). Se il fastidio aumenta, fermati e riposa.`;
+                    if (nextWeekObj) {
+                        nextWeekObj.totalKm = +(nextWeekObj.days.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
+                    }
+                    return `🛡️ Coach AI: Rilevato segnale di fastidio. La prossima seduta (${nextSession.day}) è stata alleggerita a ${reducedKm} km a ritmo facile per proteggerti.`;
+                }
+
+                if (hasFatigueSignal) {
+                    const reducedKm = wasQuality ? Math.max(5, +(oldKm * 0.85).toFixed(1)) : Math.max(4, +(oldKm * 0.85).toFixed(1));
+                    nextSession.km = reducedKm;
+                    if (wasQuality) {
+                        nextSession.title = "Corsa Lenta Rigenerante (Recupero Attivo)";
+                        nextSession.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${reducedKm} km) per gambe affaticate.\n• Corsa lenta rilassata a ${paces.slow}/km senza forzare i ritmi.`;
+                    } else {
+                        nextSession.title = `${nextSession.title} (Scarico Fatica -15%)`;
+                        nextSession.instructions = `• Coach AI (Gestione Fatica): Volume ridotto del 15% (${oldKm} km → ${reducedKm} km) per favorire il recupero.\n• Mantieni ritmo lento (${paces.slow}/km).`;
+                    }
+                    if (nextWeekObj) {
+                        nextWeekObj.totalKm = +(nextWeekObj.days.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
+                    }
+                    return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${nextSession.day}) a ${reducedKm} km in chiave recupero per evitare sovraccarico.`;
+                }
+
+                return null;
             }
 
             renderDashboard() {
@@ -1430,6 +1607,8 @@
                 if (this.fullPlan && this.fullPlan.weeks) {
                     this.fullPlan.weeks.forEach(w => w.days.forEach(d => { if (!d.skipped) totalPlanKm += d.km; if (d.completed) doneKm += d.km; }));
                 }
+                totalPlanKm = Math.round(totalPlanKm * 10) / 10;
+                doneKm = Math.round(doneKm * 10) / 10;
 
                 document.getElementById('report-total-km').innerText = `${totalPlanKm} km`;
                 document.getElementById('report-done-km').innerText = `${doneKm} km`;
@@ -1511,6 +1690,7 @@
                 document.getElementById('detail-total-km').innerText = `${dayObj.km} km`;
                 document.getElementById('detail-instructions').innerText = dayObj.instructions;
                 document.getElementById('detail-notes').value = dayObj.notes || "";
+                document.getElementById('detail-feeling').value = dayObj.feeling || "gestibile";
                 
                 const badge = document.getElementById('detail-completed-badge');
                 const btnComp = document.getElementById('btn-toggle-complete');
@@ -1601,16 +1781,29 @@
             toggleCompleteCurrent() {
                 if (this.activeDayIndex === null) return;
                 const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const feelingVal = document.getElementById('detail-feeling').value;
+                const notesVal = document.getElementById('detail-notes').value;
+
+                dayObj.feeling = feelingVal;
+                dayObj.notes = notesVal;
                 dayObj.completed = !dayObj.completed;
+
+                let adaptationMsg = null;
+
                 if (dayObj.completed) {
                     dayObj.skipped = false;
                     dayObj.shoe = document.getElementById('detail-shoe-select').value;
                     const shoeObj = this.shoes.find(s => s.name === dayObj.shoe);
                     if (shoeObj) shoeObj.km += dayObj.km;
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal);
                 }
+
                 this.saveData();
                 this.closeDetail();
                 this.renderDashboard();
+                if (adaptationMsg) {
+                    alert(adaptationMsg);
+                }
             }
 
             skipCurrentWorkout() {
@@ -1674,7 +1867,6 @@
                 });
             }
 
-            // --- AI SMART TAG TRACCIATO & ALTIMETRIA ---
             analyzeRaceWithAI() {
                 const nameInput = document.getElementById('race-name').value.trim().toLowerCase();
                 const previewBox = document.getElementById('ai-race-preview');
