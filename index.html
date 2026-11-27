@@ -1118,6 +1118,10 @@
                 if (isNaN(secPerKm) || secPerKm < 180) secPerKm = 300;
                 let mins = Math.floor(secPerKm / 60);
                 let secs = Math.round(secPerKm % 60);
+                if (secs === 60) {
+                    mins += 1;
+                    secs = 0;
+                }
                 return `${mins}'${secs < 10 ? '0' : ''}${secs}"`;
             }
 
@@ -1159,35 +1163,36 @@
 
                 // Ritmo di riferimento per prove senza tempo obiettivo esplicito (custom_km, ultra_km, ultra_time)
                 if (raceType === 'custom_km' || raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    let baseRef = level === 'evoluto' ? 255 : level === 'intermedio' ? 295 : 340;
-                    if (age > 50) baseRef += Math.min(18, Math.round((age - 50) * 0.7));
-                    if (build === 'pesante' || weight > 85) baseRef += 12;
-                    else if (build === 'medio' && weight > 78) baseRef += 5;
+                    let baseRef = level === 'evoluto' ? 245 : level === 'intermedio' ? 285 : 330;
+                    if (age > 50) baseRef += Math.min(10, Math.round((age - 50) * 0.8));
+                    if (build === 'pesante' || weight > 85) baseRef += 8;
+                    else if (build === 'leggero' && weight < 65) baseRef -= 4;
                     if (raceType === 'ultra_km' || raceType === 'ultra_time') {
-                        baseRef += level === 'evoluto' ? 12 : level === 'intermedio' ? 15 : 20;
+                        baseRef += level === 'evoluto' ? 10 : level === 'intermedio' ? 12 : 15;
                     }
                     racePaceSec = baseRef;
                 }
 
                 // Margine sul ritmo gara per il fondo lento aerobico (slowPaceSec)
-                let slowOffset = level === 'evoluto' ? 35 : level === 'intermedio' ? 45 : 55;
-                if (age > 50) slowOffset += Math.min(12, Math.round((age - 50) * 0.5));
-                if (build === 'pesante' || weight > 85) slowOffset += 10;
-                else if (build === 'medio' && weight > 78) slowOffset += 4;
+                let slowOffset = level === 'evoluto' ? 45 : level === 'intermedio' ? 52 : 60;
+                if (age > 50) slowOffset += Math.min(10, Math.round((age - 50) * 0.8));
+                if (build === 'pesante' || weight > 85) slowOffset += 7;
+                else if (build === 'leggero' && weight < 65) slowOffset -= 4;
 
-                if (raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
+                if (raceType === 'half' || raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
                     slowOffset += 5;
                 }
 
                 let slowPaceSec = racePaceSec + slowOffset;
 
-                // Forchette realistiche di fondo lento per livello (evita passi troppo veloci ma anche ritmi da camminata)
-                const minSlowSec = level === 'evoluto' ? 270 : level === 'intermedio' ? 315 : 375; // 4'30" / 5'15" / 6'15"
-                const maxSlowSec = level === 'evoluto' ? 320 : level === 'intermedio' ? 365 : 425; // 5'20" / 6'05" / 7'05"
+                // Forchette realistiche di fondo lento per livello:
+                // Principiante: 6'15" - 6'50"/km | Intermedio: 5'25" - 5'55"/km | Evoluto: 4'35" - 5'05"/km
+                const minSlowSec = level === 'evoluto' ? 275 : level === 'intermedio' ? 325 : 375;
+                const maxSlowSec = level === 'evoluto' ? 305 : level === 'intermedio' ? 355 : 410;
                 slowPaceSec = Math.min(maxSlowSec, Math.max(minSlowSec, slowPaceSec));
 
-                // Ritmo più cauto quando si avvertono gambe pesanti / rigenerante
-                const recoveryExtraSec = level === 'evoluto' ? 12 : level === 'intermedio' ? 15 : 18;
+                // Margine extra moderato per corsa a gambe pesanti / rigenerante
+                const recoveryExtraSec = level === 'evoluto' ? 12 : level === 'intermedio' ? 14 : 15;
                 const recoveryPaceSec = slowPaceSec + recoveryExtraSec;
 
                 // Medio / Ritmo soglia controllato
