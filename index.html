@@ -1157,64 +1157,54 @@
                 let racePaceSec = totalSec / distanceKm;
                 if (racePaceSec < 200) racePaceSec = 300;
 
-                // Ritmo di riferimento per distanze senza tempo obiettivo esplicito (custom_km, ultra_km, ultra_time)
+                // Ritmo di riferimento per prove senza tempo obiettivo esplicito (custom_km, ultra_km, ultra_time)
                 if (raceType === 'custom_km' || raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    let baseRef = level === 'evoluto' ? 275 : level === 'intermedio' ? 320 : 375;
-                    if (age > 45) baseRef += Math.round((age - 45) * 1.4);
-                    if (build === 'pesante' || weight > 82) baseRef += 22;
-                    else if (build === 'medio' && weight > 75) baseRef += 10;
+                    let baseRef = level === 'evoluto' ? 255 : level === 'intermedio' ? 295 : 340;
+                    if (age > 50) baseRef += Math.min(18, Math.round((age - 50) * 0.7));
+                    if (build === 'pesante' || weight > 85) baseRef += 12;
+                    else if (build === 'medio' && weight > 78) baseRef += 5;
                     if (raceType === 'ultra_km' || raceType === 'ultra_time') {
-                        baseRef += level === 'principiante' ? 35 : level === 'intermedio' ? 25 : 18;
+                        baseRef += level === 'evoluto' ? 12 : level === 'intermedio' ? 15 : 20;
                     }
                     racePaceSec = baseRef;
                 }
 
-                // Margine aerobico per il fondo lento (slowPaceSec) calibrato per livello, età, peso e struttura
-                let slowOffset = level === 'evoluto' ? 45 : level === 'intermedio' ? 62 : 82;
-                if (age >= 45 && age < 55) slowOffset += 12;
-                else if (age >= 55) slowOffset += 20;
+                // Margine sul ritmo gara per il fondo lento aerobico (slowPaceSec)
+                let slowOffset = level === 'evoluto' ? 35 : level === 'intermedio' ? 45 : 55;
+                if (age > 50) slowOffset += Math.min(12, Math.round((age - 50) * 0.5));
+                if (build === 'pesante' || weight > 85) slowOffset += 10;
+                else if (build === 'medio' && weight > 78) slowOffset += 4;
 
-                if (build === 'pesante' || weight >= 82) slowOffset += 16;
-                else if (build === 'medio' && weight >= 75) slowOffset += 8;
-
-                // Su maratona e ultra si mantiene sempre una fascia aerobica protetta (mai schiacciata)
-                if (raceType === 'marathon') {
-                    slowOffset += level === 'evoluto' ? 6 : level === 'intermedio' ? 10 : 14;
-                } else if (raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    slowOffset += level === 'evoluto' ? 12 : level === 'intermedio' ? 18 : 25;
+                if (raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
+                    slowOffset += 5;
                 }
-
-                const minSlowOffset = level === 'evoluto' ? 38 : level === 'intermedio' ? 52 : 70;
-                slowOffset = Math.max(minSlowOffset, slowOffset);
 
                 let slowPaceSec = racePaceSec + slowOffset;
 
-                // Soglie minime di prudenza sul fondo lento per evitare ritmi troppo tirati in fascia aerobica
-                const floorSlowSec = level === 'evoluto' ? 270 : level === 'intermedio' ? 325 : 405;
-                if (slowPaceSec < floorSlowSec) {
-                    slowPaceSec = floorSlowSec;
-                }
+                // Forchette realistiche di fondo lento per livello (evita passi troppo veloci ma anche ritmi da camminata)
+                const minSlowSec = level === 'evoluto' ? 270 : level === 'intermedio' ? 315 : 375; // 4'30" / 5'15" / 6'15"
+                const maxSlowSec = level === 'evoluto' ? 320 : level === 'intermedio' ? 365 : 425; // 5'20" / 6'05" / 7'05"
+                slowPaceSec = Math.min(maxSlowSec, Math.max(minSlowSec, slowPaceSec));
 
-                // Corsa rigenerante: ancora più dolce e conservativa del fondo lento ordinario
-                const recoveryExtraSec = level === 'evoluto' ? 15 : level === 'intermedio' ? 20 : 25;
+                // Ritmo più cauto quando si avvertono gambe pesanti / rigenerante
+                const recoveryExtraSec = level === 'evoluto' ? 12 : level === 'intermedio' ? 15 : 18;
                 const recoveryPaceSec = slowPaceSec + recoveryExtraSec;
 
                 // Medio / Ritmo soglia controllato
-                const tempoFactor = level === 'evoluto' ? 0.35 : level === 'intermedio' ? 0.42 : 0.48;
-                let tempoPaceSec = Math.max(210, racePaceSec + Math.round(slowOffset * tempoFactor));
+                let tempoPaceSec = Math.max(210, racePaceSec + Math.round(slowOffset * 0.4));
 
-                // Ripetute e variazioni calibrati per livello e tipologia gara
-                let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 13 : 8;
+                // Ripetute e variazioni
+                let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 14 : 10;
                 let medDelta = level === 'evoluto' ? 8 : level === 'intermedio' ? 4 : 0;
 
                 if (raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    fastDelta = Math.max(6, fastDelta - 6);
+                    fastDelta = Math.max(6, fastDelta - 5);
                     medDelta = Math.max(0, medDelta - 4);
                 }
 
                 let intervalFastSec = Math.max(200, racePaceSec - fastDelta);
                 let intervalMediumSec = Math.max(215, racePaceSec - medDelta);
-                let intervalRecSec = slowPaceSec + (level === 'evoluto' ? 10 : level === 'intermedio' ? 15 : 20);
+                let intervalRecSec = slowPaceSec + 10;
 
                 return {
                     slow: this.formatSecondsToPace(slowPaceSec),
@@ -1729,7 +1719,6 @@
                 }
             }
 
-            // --- COACH ADATTIVO: VALUTAZIONE STATO FISICO, INFORTUNIO MIRATO & RIENTRO GRADUALE ---
             applyPostWorkoutAdaptation(feeling, notesText, selectedZone, sourceDayObj = null) {
                 const textLower = (notesText || "").toLowerCase();
                 const injuryKeywords = ["infortunio", "strappo", "stiramento", "tendinite", "fascite", "fermarmi", "stop"];
