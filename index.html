@@ -1155,47 +1155,70 @@
                 else if (raceType === 'ultra_km' || raceType === 'ultra_time') distanceKm = 42.2;
 
                 let racePaceSec = totalSec / distanceKm;
-                if (racePaceSec < 210) racePaceSec = 300;
+                if (racePaceSec < 200) racePaceSec = 300;
 
+                // Ritmo di riferimento per distanze senza tempo obiettivo esplicito (custom_km, ultra_km, ultra_time)
                 if (raceType === 'custom_km' || raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    let baseRef = level === 'evoluto' ? 285 : level === 'intermedio' ? 325 : 365;
-                    if (age > 45) baseRef += Math.round((age - 45) * 1.2);
-                    if (build === 'pesante' || weight > 82) baseRef += 18;
-                    else if (build === 'medio' && weight > 75) baseRef += 8;
-                    if (raceType === 'ultra_km' || raceType === 'ultra_time') baseRef += 25;
+                    let baseRef = level === 'evoluto' ? 275 : level === 'intermedio' ? 320 : 375;
+                    if (age > 45) baseRef += Math.round((age - 45) * 1.4);
+                    if (build === 'pesante' || weight > 82) baseRef += 22;
+                    else if (build === 'medio' && weight > 75) baseRef += 10;
+                    if (raceType === 'ultra_km' || raceType === 'ultra_time') {
+                        baseRef += level === 'principiante' ? 35 : level === 'intermedio' ? 25 : 18;
+                    }
                     racePaceSec = baseRef;
                 }
 
-                let slowOffset = 50;
+                // Margine aerobico per il fondo lento (slowPaceSec) calibrato per livello, età, peso e struttura
+                let slowOffset = level === 'evoluto' ? 45 : level === 'intermedio' ? 62 : 82;
                 if (age >= 45 && age < 55) slowOffset += 12;
                 else if (age >= 55) slowOffset += 20;
 
-                if (build === 'pesante' || weight >= 82) slowOffset += 15;
-                else if (build === 'medio' && weight >= 75) slowOffset += 7;
+                if (build === 'pesante' || weight >= 82) slowOffset += 16;
+                else if (build === 'medio' && weight >= 75) slowOffset += 8;
 
-                if (level === 'principiante') slowOffset += 15;
-                else if (level === 'evoluto') slowOffset -= 8;
+                // Su maratona e ultra si mantiene sempre una fascia aerobica protetta (mai schiacciata)
+                if (raceType === 'marathon') {
+                    slowOffset += level === 'evoluto' ? 6 : level === 'intermedio' ? 10 : 14;
+                } else if (raceType === 'ultra_km' || raceType === 'ultra_time') {
+                    slowOffset += level === 'evoluto' ? 12 : level === 'intermedio' ? 18 : 25;
+                }
 
-                if (raceType === 'marathon') slowOffset = Math.max(25, slowOffset - 20);
-                if (raceType === 'ultra_km' || raceType === 'ultra_time') slowOffset = Math.max(15, slowOffset - 30);
+                const minSlowOffset = level === 'evoluto' ? 38 : level === 'intermedio' ? 52 : 70;
+                slowOffset = Math.max(minSlowOffset, slowOffset);
 
                 let slowPaceSec = racePaceSec + slowOffset;
-                let tempoPaceSec = Math.max(215, racePaceSec + Math.round(slowOffset * 0.35));
 
-                let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 14 : 10;
-                let medDelta = level === 'evoluto' ? 8 : level === 'intermedio' ? 5 : 2;
+                // Soglie minime di prudenza sul fondo lento per evitare ritmi troppo tirati in fascia aerobica
+                const floorSlowSec = level === 'evoluto' ? 270 : level === 'intermedio' ? 325 : 405;
+                if (slowPaceSec < floorSlowSec) {
+                    slowPaceSec = floorSlowSec;
+                }
+
+                // Corsa rigenerante: ancora più dolce e conservativa del fondo lento ordinario
+                const recoveryExtraSec = level === 'evoluto' ? 15 : level === 'intermedio' ? 20 : 25;
+                const recoveryPaceSec = slowPaceSec + recoveryExtraSec;
+
+                // Medio / Ritmo soglia controllato
+                const tempoFactor = level === 'evoluto' ? 0.35 : level === 'intermedio' ? 0.42 : 0.48;
+                let tempoPaceSec = Math.max(210, racePaceSec + Math.round(slowOffset * tempoFactor));
+
+                // Ripetute e variazioni calibrati per livello e tipologia gara
+                let fastDelta = level === 'evoluto' ? 18 : level === 'intermedio' ? 13 : 8;
+                let medDelta = level === 'evoluto' ? 8 : level === 'intermedio' ? 4 : 0;
 
                 if (raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
-                    fastDelta = Math.max(8, fastDelta - 6);
+                    fastDelta = Math.max(6, fastDelta - 6);
                     medDelta = Math.max(0, medDelta - 4);
                 }
 
-                let intervalFastSec = Math.max(205, racePaceSec - fastDelta);
+                let intervalFastSec = Math.max(200, racePaceSec - fastDelta);
                 let intervalMediumSec = Math.max(215, racePaceSec - medDelta);
-                let intervalRecSec = slowPaceSec + 15;
+                let intervalRecSec = slowPaceSec + (level === 'evoluto' ? 10 : level === 'intermedio' ? 15 : 20);
 
                 return {
                     slow: this.formatSecondsToPace(slowPaceSec),
+                    recovery: this.formatSecondsToPace(recoveryPaceSec),
                     tempo: this.formatSecondsToPace(tempoPaceSec),
                     race: this.formatSecondsToPace(racePaceSec),
                     intervalFast: this.formatSecondsToPace(intervalFastSec),
@@ -1505,7 +1528,13 @@
                         } else {
                             sessionKm = Math.min(sessionKm, maxInfrasettimanaleKm);
                             sessionKm = Math.max(5, sessionKm);
-                            desc = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${sessionKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
+                            if (isDeloadWeek || isTaperWeek) {
+                                title = "Corsa Rigenerante (Recupero Facile)";
+                                desc = `• Riscaldamento: 10 min camminata o avvio molto dolce.\n• Corsa Rigenerante: ${sessionKm} km sciolti a ${paces.recovery}/km (ben sotto soglia, respiro facile).\n• Defaticamento: 5 min allungamento.`;
+                            } else {
+                                title = "Corsa Lenta / Fondo Lento Aerobico";
+                                desc = `• Riscaldamento: 10 min camminata.\n• Fondo Lento: ${sessionKm} km a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti).\n• Defaticamento: 5 min allungamento.`;
+                            }
                         }
 
                         return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, durationLabel: durationLabel, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile", injuryZone: "arco_piede", preAdaptationBackup: null };
@@ -1673,8 +1702,8 @@
                             d.skipped = false;
                             d.km = fallbackKm;
                             d.durationLabel = null;
-                            d.title = "Corsa Lenta Rigenerante (Fondo Lento)";
-                            d.instructions = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${fallbackKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
+                            d.title = "Corsa Lenta / Fondo Lento Aerobico";
+                            d.instructions = `• Riscaldamento: 10 min camminata.\n• Fondo Lento: ${fallbackKm} km a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti).\n• Defaticamento: 5 min allungamento.`;
                             restoredCount++;
                         }
                     });
@@ -1741,7 +1770,7 @@
                             s.km = gradKm;
                             s.durationLabel = null;
                             s.title = `🌱 Rientro Graduale Step 1 (${zoneInfo.label})`;
-                            s.instructions = `• Ripresa post-infortunio al 50% del volume (${gradKm} km) a ritmo molto facile (${paces.slow}/km).\n• ${zoneInfo.advice}\n• Se avverti anche un minimo fastidio, interrompi subito.`;
+                            s.instructions = `• Ripresa post-infortunio al 50% del volume (${gradKm} km) a ritmo rigenerante molto facile (${paces.recovery}/km).\n• ${zoneInfo.advice}\n• Se avverti anche un minimo fastidio, interrompi subito.`;
                         } else {
                             const gradKm = Math.max(4, +(origKm * 0.7).toFixed(1));
                             s.skipped = false;
@@ -1773,19 +1802,19 @@
                         if (curMins > 0) first.durationLabel = this.formatDurationMinutes(Math.round(curMins * 0.7));
                     }
                     first.title = `🟠 Recupero Mirato -30% (${zoneInfo.label})`;
-                    first.instructions = `• Coach AI (Tutela ${zoneInfo.label}): Volume ridotto del 30% (${oldKm} km → ${reducedKm} km) e stop ai ritmi veloci.\n• Ritmo consigliato: lento protettivo (${paces.slow}/km).\n• ${zoneInfo.advice}`;
+                    first.instructions = `• Coach AI (Tutela ${zoneInfo.label}): Volume ridotto del 30% (${oldKm} km → ${reducedKm} km) e stop ai ritmi veloci.\n• Ritmo consigliato: rigenerante protettivo (${paces.recovery}/km).\n• ${zoneInfo.advice}`;
 
                     if (upcoming[1]) {
                         const second = upcoming[1].dayObj;
                         const wasQual2 = second.title.toLowerCase().includes("qualità") || second.title.toLowerCase().includes("ripetute") || second.title.toLowerCase().includes("fartlek");
                         if (wasQual2) {
-                            second.title = `Corsa Lenta Protettiva (${zoneInfo.label})`;
-                            second.instructions = `• Coach AI: Qualità sostituita da corsa lenta controllata (${second.km} km a ${paces.slow}/km) per consolidare il recupero di ${zoneInfo.label}.`;
+                            second.title = `Corsa Rigenerante Protettiva (${zoneInfo.label})`;
+                            second.instructions = `• Coach AI: Qualità sostituita da corsa rigenerante controllata (${second.km} km a ${paces.recovery}/km) per consolidare il recupero di ${zoneInfo.label}.`;
                         }
                     }
 
                     this.recalculateAllWeekTotals();
-                    return `🟠 Intervento Mirato (${zoneInfo.label}): la prossima seduta (${first.day}) è stata ridotta a ${reducedKm} km a ritmo lento protettivo. ${zoneInfo.advice}`;
+                    return `🟠 Intervento Mirato (${zoneInfo.label}): la prossima seduta (${first.day}) è stata ridotta a ${reducedKm} km a ritmo rigenerante protettivo. ${zoneInfo.advice}`;
                 }
 
                 if (hasFatigueSignal) {
@@ -1801,11 +1830,11 @@
                         if (curMins > 0) first.durationLabel = this.formatDurationMinutes(Math.round(curMins * 0.85));
                     }
                     if (wasQuality) {
-                        first.title = "Corsa Lenta Rigenerante (Recupero Attivo)";
-                        first.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${reducedKm} km) per gambe affaticate.\n• Corsa lenta rilassata a ${paces.slow}/km senza forzare i ritmi.`;
+                        first.title = "Corsa Rigenerante (Recupero Attivo)";
+                        first.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${reducedKm} km) per gambe affaticate.\n• Corsa rigenerante sciolta a ${paces.recovery}/km senza forzare i ritmi.`;
                     } else {
                         first.title = `${first.title} (Scarico Fatica -15%)`;
-                        first.instructions = `• Coach AI (Gestione Fatica): Volume ridotto del 15% (${oldKm} km → ${reducedKm} km) per favorire il recupero.\n• Mantieni ritmo lento (${paces.slow}/km).`;
+                        first.instructions = `• Coach AI (Gestione Fatica): Volume ridotto del 15% (${oldKm} km → ${reducedKm} km) per favorire il recupero.\n• Mantieni ritmo rigenerante (${paces.recovery}/km).`;
                     }
                     this.recalculateAllWeekTotals();
                     return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${first.day}) a ${reducedKm} km in chiave recupero per evitare sovraccarico.`;
