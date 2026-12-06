@@ -9,31 +9,20 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #0a1220;
-            background-image:
-                radial-gradient(circle at top center, rgba(16, 185, 129, 0.14), transparent 55%),
-                linear-gradient(180deg, rgba(10, 18, 32, 0.72), rgba(10, 18, 32, 0.90)),
-                url("sfondo-running-coach-pro.jpg");
-            background-size: cover;
-            background-position: center top;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
 
     <!-- BARRA STATO CLOUD -->
-    <div id="cloud-status" class="bg-slate-900/90 text-center text-[10px] text-amber-400 py-1 border-b border-slate-800">
+    <div id="cloud-status" class="bg-slate-900 text-center text-[10px] text-amber-400 py-1 border-b border-slate-800">
         Inizializzazione Cloud... 🔄
     </div>
 
     <div class="w-full max-w-md mx-auto p-3 flex-1 flex flex-col justify-center">
 
         <!-- 0. SCHERMATA ACCESSO / REGISTRAZIONE -->
-        <div id="screen-auth" class="hidden space-y-4 my-auto bg-slate-800/90 backdrop-blur-md p-5 rounded-2xl border border-slate-700">
+        <div id="screen-auth" class="hidden space-y-4 my-auto bg-slate-800 p-5 rounded-2xl border border-slate-700">
             <div class="text-center space-y-1">
                 <h2 class="text-xl font-black text-emerald-400">Running Coach Pro</h2>
                 <p class="text-xs text-slate-400">Accedi o registrati per sincronizzare il tuo piano</p>
@@ -66,7 +55,7 @@
         </div>
 
         <!-- 1. SCHERMATA ONBOARDING & CONFIGURAZIONE PIANO -->
-        <div id="screen-onboarding" class="hidden space-y-4 my-auto bg-slate-800/90 backdrop-blur-md p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
+        <div id="screen-onboarding" class="hidden space-y-4 my-auto bg-slate-800 p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="text-center space-y-1">
                 <h2 id="onboarding-title" class="text-xl font-black text-emerald-400">Running Coach Pro</h2>
                 <p id="onboarding-subtitle" class="text-xs text-slate-400">Il tuo coach personale per la preparazione atletica.</p>
@@ -243,7 +232,7 @@
 
         <!-- 2. DASHBOARD PRINCIPALE -->
         <div id="screen-dashboard" class="hidden space-y-3 my-auto py-2">
-            <div class="flex justify-between items-center bg-slate-800/90 backdrop-blur-md p-3 rounded-2xl border border-slate-700">
+            <div class="flex justify-between items-center bg-slate-800 p-3 rounded-2xl border border-slate-700">
                 <div class="flex items-center space-x-2.5">
                     <img id="dashboard-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces" class="w-9 h-9 rounded-full object-cover border border-emerald-400" alt="Avatar">
                     <div>
@@ -262,7 +251,7 @@
             </div>
 
             <!-- BANNER CONTATORE PROVA VIP A SCALARE (PROMEMORIA) -->
-            <div id="trial-countdown-banner" class="bg-gradient-to-r from-amber-500/15 to-slate-800/90 p-2.5 rounded-xl border border-amber-500/30 flex justify-between items-center hidden">
+            <div id="trial-countdown-banner" class="bg-gradient-to-r from-amber-500/15 to-slate-800 p-2.5 rounded-xl border border-amber-500/30 flex justify-between items-center hidden">
                 <div class="flex items-center space-x-2">
                     <span class="text-base">⏳</span>
                     <div>
@@ -274,7 +263,7 @@
             </div>
 
             <!-- COUNTDOWN ALLA PROSSIMA GARA -->
-            <div id="race-countdown-box" class="bg-gradient-to-r from-emerald-900/40 to-slate-800/90 p-3 rounded-2xl border border-emerald-500/30 flex justify-between items-center hidden">
+            <div id="race-countdown-box" class="bg-gradient-to-r from-emerald-900/40 to-slate-800 p-3 rounded-2xl border border-emerald-500/30 flex justify-between items-center hidden">
                 <div>
                     <span class="text-[10px] uppercase font-bold text-emerald-400 block tracking-wider">⏳ Prossima Gara in Agenda</span>
                     <span id="countdown-race-name" class="text-xs font-bold text-white">Nome Gara</span>
@@ -285,7 +274,7 @@
                 </div>
             </div>
 
-            <div class="bg-slate-800/90 backdrop-blur-md p-3.5 rounded-2xl border border-slate-700 space-y-2">
+            <div class="bg-slate-800 p-3.5 rounded-2xl border border-slate-700 space-y-2">
                 <div class="flex justify-between items-center">
                     <span id="report-goal-title" class="text-xs font-bold text-emerald-400">Obiettivo</span>
                     <span id="report-progress-badge" class="text-[10px] bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">Settimana 1</span>
@@ -322,7 +311,7 @@
                 <div id="week-selector-container" class="flex space-x-1.5 overflow-x-auto pb-1"></div>
             </div>
 
-            <div class="bg-slate-800/90 backdrop-blur-md p-4 rounded-2xl border border-slate-700 space-y-2 max-h-[180px] overflow-y-auto">
+            <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-2 max-h-[180px] overflow-y-auto">
                 <div id="weekly-schedule-container" class="space-y-2"></div>
             </div>
 
@@ -335,13 +324,13 @@
                     Cambia Obiettivo
                 </button>
             </div>
-            <button type="button" onclick="app.logout()" class="w-full py-2 bg-slate-800/90 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-xs border border-slate-700 cursor-pointer">
+            <button type="button" onclick="app.logout()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-xs border border-slate-700 cursor-pointer">
                 🔒 Esci (Logout)
             </button>
         </div>
 
         <!-- 3. DETTAGLIO ALLENAMENTO -->
-        <div id="screen-detail" class="hidden space-y-3 my-auto bg-slate-800/95 backdrop-blur-md p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
+        <div id="screen-detail" class="hidden space-y-3 my-auto bg-slate-800 p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-700 pb-2">
                 <h3 id="detail-day-title" class="font-bold text-emerald-400 text-sm">Dettaglio</h3>
                 <button type="button" onclick="app.closeDetail()" class="text-slate-400 text-xs cursor-pointer">✕ Chiudi</button>
@@ -432,8 +421,8 @@
             </button>
         </div>
 
-        <!-- 4. GARE IN AGENDA ⭐ -->
-        <div id="screen-races" class="hidden space-y-3 my-auto bg-slate-800/95 backdrop-blur-md p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
+        <!-- 4. GARE IN AGENDA ⭐ (AI SMART TAG CON DESCRIZIONE TRACCIATO) -->
+        <div id="screen-races" class="hidden space-y-3 my-auto bg-slate-800 p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-700 pb-2">
                 <h3 class="font-bold text-amber-400 text-sm">📅 Agenda Gare & Altimetria ⭐ VIP</h3>
                 <button type="button" onclick="app.closeRaces()" class="text-slate-400 text-xs cursor-pointer">✕ Chiudi</button>
@@ -446,7 +435,7 @@
 
                 <div id="agenda-info-box" class="hidden bg-slate-900 p-3 rounded-xl border border-amber-500/30 text-[11px] text-slate-300 space-y-2 leading-relaxed">
                     <p class="font-bold text-amber-400 uppercase tracking-wider text-[10px]">Analisi Altimetrica & Fondo</p>
-                    <p>Digita il nome di una gara o la provincia: l'AI ti mostrerà subito la descrizione del tracciato e delle caratteristiche per aiutarti a scegliere la strategia e la scarpa ideale.</p>
+                    <p>Digita il nome di una gara o la provincia (es. Roma, Milano, Ascoli, Pescara): l'AI ti mostrerà subito la descrizione dettagliata del tracciato e delle caratteristiche per aiutarti a scegliere la strategia e la scarpa ideale.</p>
                 </div>
             </div>
 
@@ -460,6 +449,7 @@
                         <button type="button" onclick="app.analyzeRaceWithAI()" class="px-3 bg-amber-500 font-bold rounded-lg text-slate-950 cursor-pointer text-xs">✨ Analizza Tracciato</button>
                     </div>
 
+                    <!-- Scheda Anteprima AI Smart Tag Gara -->
                     <div id="ai-race-preview" class="hidden text-[10px] bg-slate-800 p-2.5 rounded-lg border border-amber-500/30 text-amber-300 space-y-1.5">
                         <div class="flex justify-between font-bold border-b border-amber-500/20 pb-1">
                             <span id="ai-race-preview-title"></span>
@@ -537,7 +527,7 @@
         </div>
 
         <!-- 6. SCHERMATA INFO -->
-        <div id="screen-info" class="hidden space-y-3 my-auto bg-slate-800/95 backdrop-blur-md p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto text-xs text-slate-300">
+        <div id="screen-info" class="hidden space-y-3 my-auto bg-slate-800 p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto text-xs text-slate-300">
             <div class="flex justify-between items-center border-b border-slate-700 pb-2">
                 <h3 class="font-bold text-emerald-400 text-sm">📖 Come funziona Running Coach Pro</h3>
                 <button type="button" onclick="app.closeInfo()" class="text-slate-400 text-xs cursor-pointer">✕ Chiudi</button>
@@ -547,6 +537,9 @@
                 <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1.5">
                     <h4 class="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">🎯 La Filosofia dell'App & Come Funziona</h4>
                     <p><strong>Running Coach Pro</strong> è un vero e proprio <strong>coach virtuale</strong>. L'applicazione elabora i dati inseriti dall'utente attraverso un algoritmo avanzato basato sulla manipolazione scientifica di volume e intensità (periodizzazione, fondo lento in zona 2, ripetute e lunghi), creando piani di allenamento personalizzati in base ad età, peso, struttura e livello.</p>
+                    <p class="pt-1 text-[10px] text-slate-400 border-t border-slate-800">
+                        <strong class="text-amber-400">Note e Esonero di Responsabilità:</strong> Running Coach Pro declina qualsiasi responsabilità per eventuali infortuni o problemi fisici. L'utente, utilizzando l'applicazione, dichiara di essere in uno stato di forma idoneo per intraprendere la preparazione sportiva. Si consiglia sempre un consulto medico preventivo prima di iniziare qualsiasi attività fisica.
+                    </p>
                 </div>
 
                 <div class="bg-slate-900 p-3 rounded-xl border border-emerald-500/30 space-y-1.5">
@@ -554,9 +547,16 @@
                     <p>Al termine di una seduta, puoi indicare come ti senti nel dettaglio della sessione per far adattare il programma alle tue risposte reali:</p>
                     <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-300">
                         <li><strong class="text-amber-300">Stanco / Gambe pesanti:</strong> alleggerisce leggermente la prossima uscita (circa -15%) e trasforma eventuali sedute di qualità in corsa lenta rigenerante.</li>
-                        <li><strong class="text-orange-400">Fastidio / Dolore localizzato + Distretto:</strong> riduce la seduta successiva (circa -30%), evita ritmi veloci e applica cautela mirata in base alla zona.</li>
+                        <li><strong class="text-orange-400">Fastidio / Dolore localizzato + Distretto:</strong> riduce la seduta successiva (circa -30%), evita ritmi veloci e applica cautela mirata in base alla zona (arco plantare/piede, polpaccio/tendine d'Achille, ginocchio, caviglia, schiena/lombare o muscolare).</li>
                         <li><strong class="text-rose-400">Infortunio / Stop temporaneo:</strong> imposta a riposo (0 km) le prossime <strong>2 sedute</strong> e prepara <strong>2 sedute di rientro graduale</strong> (circa al 50% e al 70% del carico) a ritmo lento controllato, senza qualità.</li>
+                        <li><strong class="text-emerald-300">Annullamento stop / ripristino:</strong> se hai attivato lo stop infortunio o una modifica per errore, puoi usare il pulsante <strong>Annulla Stop Infortunio / Ripristina Sedute</strong> nel dettaglio della sessione per tornare alle sedute precedenti senza rigenerare il piano.</li>
+                        <li><strong class="text-emerald-300">Note nel diario:</strong> se scrivi termini come <em>infortunio</em>, <em>stop</em>, <em>arco plantare</em>, <em>polpaccio</em>, <em>ginocchio</em>, <em>caviglia</em> o <em>schiena</em>, l'app tiene conto anche di quanto annotato.</li>
                     </ul>
+                </div>
+
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-1.5">
+                    <h4 class="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">🟢 Periodo di Prova & Versione Base</h4>
+                    <p>Ogni nuovo account gode di <strong>30 giorni di prova gratuita</strong> di tutte le funzioni VIP. Terminato il mese, potrai decidere se sostenere il progetto con una donazione per sbloccarle permanentemente.</p>
                 </div>
             </div>
 
@@ -564,7 +564,7 @@
         </div>
 
         <!-- 7. IMPOSTAZIONI -->
-        <div id="screen-settings" class="hidden space-y-3 my-auto bg-slate-800/95 backdrop-blur-md p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
+        <div id="screen-settings" class="hidden space-y-3 my-auto bg-slate-800 p-4 rounded-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-700 pb-2">
                 <h3 class="font-bold text-base text-white">Profilo & Scarpe</h3>
                 <button type="button" onclick="app.closeSettings()" class="text-slate-400 text-xs cursor-pointer">Chiudi</button>
@@ -578,17 +578,27 @@
                     <input type="file" id="avatar-file-input" accept="image/*" onchange="app.handleImageUpload(event)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-600 file:cursor-pointer cursor-pointer">
                 </div>
 
-                <div class="bg-slate-900 p-3 rounded-xl border border-emerald-500/30 space-y-2 text-center">
-                    <span class="font-bold text-emerald-400 uppercase tracking-wider text-[10px] block">Sfondo Schermata App</span>
-                    <p class="text-[10px] text-slate-400">Carica un'immagine personalizzata per lo sfondo (oppure salva l'immagine generata come <code>sfondo-running-coach-pro.jpg</code>).</p>
-                    <input type="file" id="bg-file-input" accept="image/*" onchange="app.handleBackgroundUpload(event)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-500 file:text-white hover:file:bg-blue-600 file:cursor-pointer cursor-pointer">
-                </div>
-
                 <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/40 space-y-2.5">
                     <span class="font-bold text-amber-400 uppercase tracking-wider text-[10px] block">⭐ VERSIONE VIP - SUPORTA IL PROGETTO (3€)</span>
                     <p id="settings-trial-status-note" class="text-[10px] text-slate-400 leading-relaxed">
                         Stai usando la prova gratuita di 30 giorni. Sostieni il progetto per mantenere l'account VIP attivo per sempre.
                     </p>
+
+                    <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 text-[11px] text-slate-300 space-y-1">
+                        <strong>Come funziona:</strong><br>
+                        1. Effettua la donazione di supporto di 3€.<br>
+                        2. Invia la ricevuta di pagamento via email.<br>
+                        3. Riceverai il tuo <strong>codice personale univoco</strong> via email.<br>
+                        4. Inseriscilo qui sotto per attivare il VIP in modo permanente!
+                    </div>
+
+                    <a href="https://web.satispay.com/app/match/link/user/S6Y-CON--CF94314C-7C3B-4478-8159-655DA895B62E?amount=300&currency=EUR" target="_blank" rel="noopener noreferrer" class="block text-center py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold rounded-lg text-xs border border-amber-500/40 no-underline">
+                        ☕ Dona il tuo contributo di 3€ (Link esterno)
+                    </a>
+
+                    <button type="button" onclick="app.openVipEmailRequest()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold rounded-lg text-xs border border-amber-500/30 cursor-pointer">
+                        ✉️ Invia Ricevuta via Email
+                    </button>
 
                     <div class="flex space-x-1 pt-1">
                         <input type="text" id="vip-secret-input" placeholder="Inserisci qui il tuo codice VIP" class="flex-1 p-2 bg-slate-800 rounded-lg border border-slate-700 text-white text-xs uppercase">
@@ -618,24 +628,24 @@
             </div>
         </div>
 
-        <footer class="text-center text-[10px] text-slate-400 py-1">
+        <footer class="text-center text-[10px] text-slate-500 py-1">
             Running Coach Pro – Designed by Jovy
         </footer>
     </div>
 
+    <!-- LOGICA APPLICAZIONE COMPLETA -->
     <script>
         const SUPABASE_URL = "https://eaxqmxtgogzadwmbjzil.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_0_YjpPPK8om98MQGjtK-6g_KZqYxz8K";
+
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         class RunnerApp {
             constructor() {
                 this.avatarUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces";
-                this.bgImageUrl = localStorage.getItem('running_coach_bg_url') || "sfondo-running-coach-pro.jpg";
-                this.applyBackgroundImage();
                 this.shoes = [];
                 this.races = [];
-                this.profile = { is_vip: false, vip_requested: false, created_at: new Date().toISOString() };
+                this.profile = { is_vip: false, vip_requested: false, created_at: new Date().toISOString(), device_id: this.getOrCreateDeviceId() };
                 this.fullPlan = null;
                 this.selectedWeekIndex = 0;
                 this.activeDayIndex = null;
@@ -644,27 +654,197 @@
                 this.tempAnalyzedShoe = null;
                 this.tempAnalyzedRace = null;
                 this.isSaving = false;
+
+                this.fidalMarcheDatabase = [
+                    { name: "Maratonina del Mare - Pescara Half Marathon", dist: "21.1", location: "Pescara (PE) - Abruzzo", desc: "Tracciato costiero veloce sul lungomare di Pescara.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Costa dei Trabocchi BCC Half Marathon", dist: "21.1", location: "Fossacesia (CH) - Abruzzo", desc: "Tracciato suggestivo lungo la pista ciclabile dei Trabocchi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "La Michettiana Running", dist: "21.1", location: "Francavilla al Mare (CH) - Abruzzo", desc: "Percorso pianeggiante vista mare sulla riviera adriatica abruzzese.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Co.Ro. Half Marathon", dist: "21.1", location: "Corigliano-Rossano (CS) - Calabria", desc: "Tracciato misto urbano e costiero tra gli uliveti e il mare della Sibaritide.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Nuceria Paganorum Half Marathon", dist: "21.1", location: "Nocera Inferiore (SA) - Campania", desc: "Percorso cittadino nell'agro nocerino-sarnese.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Napoli City Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Etichetta Oro FIDAL. Tracciato spettacolare e velocissimo sul lungomare di Napoli.", shoe: "Mizuno Wave Neo Vista 2 (Reattiva)" },
+                    { name: "Agropoli Paestum Half Marathon", dist: "21.1", location: "Agropoli (SA) - Campania", desc: "Tracciato storico-paesaggistico nei pressi dell'area archeologica di Paestum.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Telesia Half Marathon", dist: "21.1", location: "Telese Terme (BN) - Campania", desc: "Etichetta Argento FIDAL. Tracciato pianeggiante e rinomato per la velocità nel Sannio.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Strasalerno Half Marathon", dist: "21.1", location: "Salerno (SA) - Campania", desc: "Percorso cittadino e sul lungomare di Salerno.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Neapolis Half Marathon", dist: "21.1", location: "Napoli (NA) - Campania", desc: "Tracciato storico tra le bellezze e le strade di Napoli.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Neapolis Marathon", dist: "42.2", location: "Napoli (NA) - Campania", desc: "Etichetta Bronzo FIDAL. Maratona completa attraverso i luoghi simbolo partenopei.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Reggia-Reggia Mezza Maratona Internazionale di Caserta", dist: "21.1", location: "Caserta (CE) - Campania", desc: "Percorso suggestivo con passaggio all'interno e nei pressi della Reggia di Caserta.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Faenza Half Marathon", dist: "21.1", location: "Faenza (RA) - Emilia Romagna", desc: "Tracciato cittadino nella terra della celebri gare di ultramaratona.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Rovigo in Love Half Marathon", dist: "21.1", location: "Rovigo (RO) - Veneto", desc: "Percorso pianeggiante nel centro storico polesano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "La Mezza del Marchesato", dist: "21.1", location: "Saluzzo (CN) - Piemonte", desc: "Tracciato vallonato ai piedi del Monviso.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Verdi Marathon", dist: "42.2", location: "Salsomaggiore Terme (PR) - Emilia Romagna", desc: "Tracciato che unisce i luoghi verdiani tra colline e parchi termali.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Run Tune Up", dist: "21.1", location: "Bologna (BO) - Emilia Romagna", desc: "Classica mezza maratona tra le storiche vie e i portici di Bologna.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Bologna Marathon", dist: "42.2", location: "Bologna (BO) - Emilia Romagna", desc: "Etichetta Bronzo FIDAL. Maratona d'arte nel cuore del capoluogo emiliano.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Straforli Run in the City", dist: "21.1", location: "Forlì (FC) - Emilia Romagna", desc: "Tracciato urbano scorrevole.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Cervia Run", dist: "21.1", location: "Cervia (RA) - Emilia Romagna", desc: "Percorso pianeggiante tra pineta e mare.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "La 21 di Reggio", dist: "21.1", location: "Reggio nell'Emilia (RE) - Emilia Romagna", desc: "Tracciato scorrevole emiliano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratona del Lamone", dist: "42.2", location: "Russi (RA) - Emilia Romagna", desc: "Una delle maratone storiche più longeve d'Italia, su percorso extraurbano pianeggiante.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Comacchio Half Marathon", dist: "21.1", location: "Comacchio (FE) - Emilia Romagna", desc: "Percorso suggestivo tra i canali e le Valli di Comacchio.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Placentia Half Marathon", dist: "21.1", location: "Piacenza (PC) - Emilia Romagna", desc: "Etichetta Bronzo FIDAL. Percorso cittadino veloce e partecipato.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonia dei Laghi", dist: "21.1", location: "Bellaria-Igea Marina (RN) - Emilia Romagna", desc: "Tracciato costiero e nei parchi urbani.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Rimini Half Marathon / Rimini Marathon", dist: "42.2", location: "Rimini (RN) - Emilia Romagna", desc: "Percorso che unisce il centro storico romano alla spiaggia di Rimini.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona Alzheimer", dist: "21.1", location: "Cesenatico (FC) - Emilia Romagna", desc: "Evento solidale con arrivo sul mare a Cesenatico.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Guastalla Half Marathon", dist: "21.1", location: "Guastalla (RE) - Emilia Romagna", desc: "Tracciato pianeggiante lungo il fiume Po.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Parma Mezza Maratona / Parma Marathon", dist: "42.2", location: "Parma (PR) - Emilia Romagna", desc: "Percorso tra parchi ducali, centro storico e viali parmensi.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Ravenna Half Marathon / Maratona di Ravenna Città d'Arte", dist: "42.2", location: "Ravenna (RA) - Emilia Romagna", desc: "Etichetta Argento FIDAL. Spettacolare maratona d'arte tra i monumenti UNESCO.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Tin Bota Romagna Half Marathon", dist: "21.1", location: "Forlì (FC) - Emilia Romagna", desc: "Tracciato podistico romagnolo.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona del Tricolore / Maratona di Reggio Emilia", dist: "42.2", location: "Reggio nell'Emilia (RE) - Emilia Romagna", desc: "Etichetta Argento FIDAL. Storica e velocissima maratona invernale.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina Comune di Brugnera - Alto Livenza", dist: "21.1", location: "Brugnera (PN) - Friuli Venezia Giulia", desc: "Tracciato pianeggiante tra i parchi e i fiumi pordenonesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Trieste 42K / Trieste 21K", dist: "42.2", location: "Trieste (TS) - Friuli Venezia Giulia", desc: "Percorso spettacolare sul lungomare di Trieste con arrivo in Piazza Unità d'Italia.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina Citta' di Udine", dist: "21.1", location: "Udine (UD) - Friuli Venezia Giulia", desc: "Etichetta Bronzo FIDAL. Mezza maratona internazionale veloce nel centro friulano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Internazionale dei Borghi città di Pordenone", dist: "21.1", location: "Pordenone (PN) - Friuli Venezia Giulia", desc: "Percorso nei borghi storici pordenonesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona Città di Palmanova", dist: "21.1", location: "Palmanova (UD) - Friuli Venezia Giulia", desc: "Etichetta Bronzo FIDAL. Celebre percorso attorno e dentro la fortezza stellata di Palmanova.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratona Maga Circe", dist: "42.2", location: "San Felice Circeo (LT) - Lazio", desc: "Etichetta Bronzo FIDAL. Tracciato costiero mozzafiato tra mare e promontorio.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Corri Fregene Half Marathon", dist: "21.1", location: "Fiumicino (RM) - Lazio", desc: "Percorso pianeggiante sul litorale romano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "RomaOstia Half Marathon", dist: "21.1", location: "Roma / Ostia (RM) - Lazio", desc: "Etichetta Oro FIDAL. La mezza maratona più partecipata d'Italia, dritta e veloce verso il mare.", shoe: "Mizuno Wave Neo Vista 2 (Reattiva)" },
+                    { name: "Run Rome The Marathon", dist: "42.2", location: "Roma (RM) - Lazio", desc: "Etichetta Oro FIDAL. Maratona monumentale unica al mondo tra Colosseo e San Pietro.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona di Latina", dist: "21.1", location: "Latina (LT) - Lazio", desc: "Tracciato pianeggiante pontino.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Rome Half Marathon", dist: "21.1", location: "Roma (RM) - Lazio", desc: "Etichetta Oro FIDAL. Circuito internazionale nel cuore della Capitale.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Fiumicino Half Marathon", dist: "21.1", location: "Fiumicino (RM) - Lazio", desc: "Tracciato scorrevole sul litorale.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona Int.le di Genova", dist: "21.1", location: "Genova (GE) - Liguria", desc: "Etichetta Bronzo FIDAL. Tracciato spettacolare tra il Porto Antico e la Sopraelevata.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Andersenrun La Mezza tra le Baie", dist: "21.1", location: "Sestri Levante (GE) - Liguria", desc: "Percorso marino tra Baia delle Favole e Baia del Silenzio.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona sul Brembo", dist: "21.1", location: "Dalmine (BG) - Lombardia", desc: "Classica invernale pianeggiante lungo la ciclabile del fiume Brembo.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Bergamo21", dist: "21.1", location: "Bergamo (BG) - Lombardia", desc: "Percorso affascinante tra la Bergamo Bassa e le mura storiche di Città Alta.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Novara Half Marathon", dist: "21.1", location: "Novara (NO) - Piemonte", desc: "Tracciato cittadino novarese.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona del Castello", dist: "21.1", location: "Vittuone (MI) - Lombardia", desc: "Storica e veloce mezza maratona dell'hinterland milanese.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina di Treviglio", dist: "21.1", location: "Treviglio (BG) - Lombardia", desc: "Tracciato scorrevole bergamasco.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Brescia Half Marathon / Brescia Art Marathon", dist: "42.2", location: "Brescia (BS) - Lombardia", desc: "Percorso culturale e veloce che attraversa il centro storico e i musei bresciani.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Scarpadoro Half Marathon", dist: "21.1", location: "Vigevano (PV) - Lombardia", desc: "Splendido arrivo nella celebre e monumentale Piazza Ducale di Vigevano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Bossoni Half Marathon", dist: "21.1", location: "Orzinuovi (BS) - Lombardia", desc: "Percorso pianeggiante nella bassa bresciana.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Wizz Air Milano Marathon", dist: "42.2", location: "Milano (MI) - Lombardia", desc: "Etichetta Oro FIDAL. La maratona internazionale di Milano, veloce e spettacolare.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Stramilano Half Marathon", dist: "21.1", location: "Milano (MI) - Lombardia", desc: "Etichetta Oro FIDAL. La corsa podistica più famosa d'Italia, da Piazza Duomo all'Arco della Pace.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona del Naviglio", dist: "21.1", location: "Cernusco sul Naviglio (MI) - Lombardia", desc: "Percorso naturalistico lungo la ciclabile del Naviglio Martesana.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Corripavia Half Marathon", dist: "21.1", location: "Pavia (PV) - Lombardia", desc: "Tracciato che attraversa il celebre Ponte Coperto e le vie storiche pavesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Padenghe Half Marathon", dist: "21.1", location: "Padenghe sul Garda (BS) - Lombardia", desc: "Percorso panoramico vista lago sul basso Garda.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Città di Busto Arsizio", dist: "21.1", location: "Busto Arsizio (VA) - Lombardia", desc: "Classica podistica bustocca.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Citta' di Crema", dist: "21.1", location: "Crema (CR) - Lombardia", desc: "Etichetta Bronzo FIDAL. Percorso pianeggiante nel centro storico e nelle campagne cremasche.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "BCC Brescia Park Run", dist: "21.1", location: "Brescia (BS) - Lombardia", desc: "Percorso verde tra i parchi urbani bresciani.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Milano21", dist: "21.1", location: "Milano (MI) - Lombardia", desc: "Etichetta Argento FIDAL. Veloce mezza maratona serale/autunnale tra i quartieri moderni di Milano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona di Cremona", dist: "21.1", location: "Cremona (CR) - Lombardia", desc: "Etichetta Bronzo FIDAL. Percorso veloce con passaggio sotto il Torrazzo.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Como Lake Half Marathon", dist: "21.1", location: "Como (CO) - Lombardia", desc: "Suggestivo tracciato lungolago sul ramo comasco del Lario.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Di Centobuchi", dist: "21.1", location: "Monteprandone (AP) - Marche", desc: "Storica e partecipata mezza maratona nella vallata del Tronto.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Stracivitanova", dist: "21.1", location: "Civitanova Marche (MC) - Marche", desc: "Etichetta Argento FIDAL. Classica sul lungomare di Civitanova.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Half Marathon La Mezza del Metauro", dist: "21.1", location: "Fossombrone (PU) - Marche", desc: "Tracciato vallonato lungo la valle del fiume Metauro.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona dei Fiori", dist: "21.1", location: "San Benedetto del Tronto (AP) - Marche", desc: "Splendido percorso totalmente pianeggiante sulla Riviera delle Palme.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Conero Running", dist: "21.1", location: "Numana (AN) - Marche", desc: "Tracciato panoramico ai piedi del Parco del Conero.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "ColleMar-athon / Half ColleMar-athon", dist: "42.2", location: "Terre Roveresche (PU) - Marche", desc: "La Maratona dei Valori, da Barchi fino al mare di Fano.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona del Piceno Fermano", dist: "21.1", location: "Porto San Giorgio (FM) - Marche", desc: "Percorso costiero e pianeggiante nel fermano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Happy Run In PSE", dist: "21.1", location: "Porto Sant'Elpidio (FM) - Marche", desc: "Tracciato veloce sul lungomare elpidiense.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Half Marathon Riviera Palme 10 km Agonistica", dist: "21.1", location: "Grottammare (AP) - Marche", desc: "La classica mezza maratona sulla Riviera delle Palme.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona di Ascoli", dist: "21.1", location: "Ascoli Piceno (AP) - Marche", desc: "Percorso spettacolare tra le meraviglie in travertino del centro storico.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Citta' di Vercelli Half Marathon", dist: "21.1", location: "Vercelli (VC) - Piemonte", desc: "Tracciato tra le risaie e le vie storiche vercellesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Derthona Half Marathon", dist: "21.1", location: "Tortona (AL) - Piemonte", desc: "Percorso collinare e cittadino tortonese.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Lago Maggiore Half Marathon / Marathon", dist: "42.2", location: "Verbania (VB) - Piemonte", desc: "Spettacolare evento interamente panoramico sul lungolago Maggiore.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Due Laghi", dist: "21.1", location: "Gravellona Toce (VB) - Piemonte", desc: "Percorso naturalistico tra i laghi piemontesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "La Mezza di Torino", dist: "21.1", location: "Torino (TO) - Piemonte", desc: "Percorso urbano torinese.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratona di Riso Italiano / Half", dist: "42.2", location: "Santhià (VC) - Piemonte", desc: "Tracciato pianeggiante immerso nella cornice delle risaie vercellesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Agnolotto Half Marathon Fontaneto", dist: "21.1", location: "Novara (NO) - Piemonte", desc: "Percorso tipico tra le colline e i paesi novaresi.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Una Corsa da Re 21km / Maratona Reale", dist: "42.2", location: "Venaria Reale (TO) - Piemonte", desc: "Percorso regale all'interno dei Giardini della Reggia di Venaria.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona Terre d'Acqua Citta' di Trino", dist: "21.1", location: "Trino (VC) - Piemonte", desc: "Storica e velocissima mezza maratona piemontese.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Torino City Half Marathon / Torino City Marathon", dist: "42.2", location: "Torino (TO) - Piemonte", desc: "Etichetta Argento FIDAL. Maratona e mezza nel centro barocco di Torino.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina dello Jonio", dist: "21.1", location: "Gallipoli (LE) - Puglia", desc: "Tracciato costiero ionico con passaggio nel borgo antico di Gallipoli.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Volkswagen Barletta Marathon", dist: "42.2", location: "Barletta (BT) - Puglia", desc: "Maratona cittadina sul litorale adriatico pugliese.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mare&Sale Half Marathon", dist: "21.1", location: "Margherita di Savoia (BT) - Puglia", desc: "Percorso pianeggiante tra le saline più grandi d'Europa e il mare.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona 21k Tra Storia e Natura", dist: "21.1", location: "Acaya (LE) - Puglia", desc: "Tracciato suggestivo tra il borgo fortificato di Acaya e la natura salentina.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona di Ostuni", dist: "21.1", location: "Ostuni (BR) - Puglia", desc: "Percorso tra gli ulivi secolari e la vista della Città Bianca.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Corri Con Gioia", dist: "21.1", location: "Gioia del Colle (BA) - Puglia", desc: "Tracciato murgiano tra storia e tradizioni.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona Terre a Levante", dist: "21.1", location: "Spongano (LE) - Puglia", desc: "Percorso tra i muretti a secco e i paesi del Salento.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Tranincorsa", dist: "21.1", location: "Trani (BT) - Puglia", desc: "Fascino adriatico con passaggio vicino alla magnifica Cattedrale.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratona della Grecia Salentina", dist: "42.2", location: "Calimera (LE) - Puglia", desc: "Maratona culturale attraverso i comuni della Grecìa Salentina.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezzamaratona Citta' di Monopoli", dist: "21.1", location: "Monopoli (BA) - Puglia", desc: "Tracciato costiero tra calette, ulivi e centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona di Oristano", dist: "21.1", location: "Oristano (OR) - Sardegna", desc: "Percorso pianeggiante nel Campidano di Oristano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona del Sulcis / Cammino Minerario", dist: "21.1", location: "Santadi (CA) - Sardegna", desc: "Tracciato naturalistico e minerario nel sud della Sardegna.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Olbia21K Straolbia", dist: "21.1", location: "Olbia (OT) - Sardegna", desc: "Percorso gallurese sul golfo di Olbia.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Alghero Half Marathon", dist: "21.1", location: "Alghero (SS) - Sardegna", desc: "Suggestivo tracciato sulla Riviera del Corallo con vista su Capo Caccia.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona della Ceramica Citta' di Assemini", dist: "21.1", location: "Assemini (CA) - Sardegna", desc: "Tracciato campidanese nella patria della ceramica sarda.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Citta' di Uta", dist: "21.1", location: "Uta (CA) - Sardegna", desc: "Percorso pianeggiante nel sud Sardegna.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Cagliari Respira (Mezza Maratona Int.le Citta' di Cagliari)", dist: "21.1", location: "Cagliari (CA) - Sardegna", desc: "Spettacolare mezza maratona sul lungomare del Poetto e nel centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona Eufemio da Messina / Maratona Antonello", dist: "42.2", location: "Messina (ME) - Sicilia", desc: "Percorso sullo Stretto di Messina.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Straragusa / Maratona di Ragusa", dist: "42.2", location: "Ragusa (RG) - Sicilia", desc: "Tracciato barocco tra Ragusa Ibla e Ragusa Superiore con dislivelli caratteristici.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina dei Nebrodi", dist: "21.1", location: "Sant'Agata di Militello (ME) - Sicilia", desc: "Percorso costiero nebroideo.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona della Concordia Città di Agrigento", dist: "21.1", location: "Agrigento (AG) - Sicilia", desc: "Straordinario percorso all'interno o a ridosso della Valle dei Templi.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona delle due Province Reverse", dist: "21.1", location: "Rosolini (SR) - Sicilia", desc: "Percorso di confine tra le province aretusea e ragusana.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "ScoglittiRace IV Half Marathon", dist: "21.1", location: "Vittoria (RG) - Sicilia", desc: "Tracciato marittimo nella frazione marinara di Scoglitti.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Citta' di Enna", dist: "21.1", location: "Enna (EN) - Sicilia", desc: "Percorso attorno al Lago di Pergusa, veloce e tecnico.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Citta' di Terrasini", dist: "21.1", location: "Terrasini (PA) - Sicilia", desc: "Tracciato costiero nel golfo di Castellammare.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona Capo d'Orlando", dist: "21.1", location: "Capo d'Orlando (ME) - Sicilia", desc: "Panorama tirrenico e spiagge messinesi.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona della Memoria", dist: "21.1", location: "Palermo (PA) - Sicilia", desc: "Evento podistico commemorativo nel capoluogo siciliano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Partanna - Selinunte", dist: "21.1", location: "Partanna (TP) - Sicilia", desc: "Percorso archeologico dal Castello Grifeo al Parco Archeologico.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Half Marathon Licata Città Di Mare", dist: "21.1", location: "Licata (AG) - Sicilia", desc: "Tracciato marinaro nella costa agrigentina.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Trofeo Maratonina Citta' di Trappeto", dist: "21.1", location: "Trappeto (PA) - Sicilia", desc: "Percorso sul golfo di Carini.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Half Marathon Perla del Tirreno", dist: "21.1", location: "Cefalù (PA) - Sicilia", desc: "Tracciato turistico ai piedi della celebre rocca normanna.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "La Mezza dello Stretto", dist: "21.1", location: "Messina (ME) - Sicilia", desc: "Gara sul lungomare peloritano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Sigel Marsala Half Marathon / Marathon", dist: "42.2", location: "Marsala (TP) - Sicilia", desc: "Tra le saline storiche e le cantine vinicole marsalesi.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Palermo International Half Marathon", dist: "21.1", location: "Palermo (PA) - Sicilia", desc: "Percorso internazionale tra i palazzi nobiliari e il centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratona Blu Jonio", dist: "21.1", location: "Riposto (CT) - Sicilia", desc: "Tracciato vista Etna e mare ionio.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Lumia Half Marathon", dist: "21.1", location: "Avola (SR) - Sicilia", desc: "Percorso siracusano nella terra del noto Nero d'Avola.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Mezza Maratona Citta' di Palermo / Maratona", dist: "42.2", location: "Palermo (PA) - Sicilia", desc: "Etichetta Bronzo FIDAL. Classica maratona d'autunno nel cuore di Palermo.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Half Marathon Mazara", dist: "21.1", location: "Mazara del Vallo (TP) - Sicilia", desc: "Percorso nella medina e sul lungomare mazarese.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina del Golfo", dist: "21.1", location: "Gela (CL) - Sicilia", desc: "Tracciato costiero nel golfo di Gela.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Naturosa Catania Marathon (21km / 42km)", dist: "42.2", location: "Catania (CT) - Sicilia", desc: "Spettacolare maratona barocca tra Via Etnea, Piazza Duomo e l'Etna.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "VIII Half Marathon Arancia di Ribera D.O.P.", dist: "21.1", location: "Ribera (AG) - Sicilia", desc: "Percorso enogastronomico tra gli agrumeti di Ribera.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "World Running Academy Half / White Marble Marathon", dist: "42.2", location: "Carrara (MS) - Toscana", desc: "La famosa maratona del marmo, con vista sulle cave apuane.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratona del Mugello", dist: "42.2", location: "Borgo San Lorenzo (FI) - Toscana", desc: "La maratona più antica d'Italia, immersa nel verde e nelle colline del Mugello.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina Città di Prato Prato Half Marathon", dist: "21.1", location: "Prato (PO) - Toscana", desc: "Tracciato storico laniero toscano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Lucca Half Marathon", dist: "21.1", location: "Lucca (LU) - Toscana", desc: "Fascino unico con percorso che corre sopra e intorno alle Mura rinascimentali.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Pisa Half Marathon", dist: "21.1", location: "Pisa (PI) - Toscana", desc: "Percorso pianeggiante con passaggio in Piazza dei Miracoli e Torre Pendente.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Maratonina Citta' di Arezzo", dist: "21.1", location: "Arezzo (AR) - Toscana", desc: "Tracciato veloce e competitivo nel centro toscano.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "ESTRA Firenze Marathon", dist: "42.2", location: "Firenze (FI) - Toscana", desc: "Etichetta Oro FIDAL. Una delle maratone d'arte più affascinanti al mondo tra i lungarni.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona Giuseppe Cerone Citta' di San Miniato", dist: "21.1", location: "San Miniato (PI) - Toscana", desc: "Percorso collinare nella terra del celebre tartufo bianco.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona di Pisa La Pisanina / Maratona di Pisa", dist: "42.2", location: "Pisa (PI) - Toscana", desc: "Etichetta Bronzo FIDAL. Veloce maratona d'inverno con arrivo in Piazza dei Miracoli.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Lake Garda 42", dist: "42.2", location: "Arco (TN) / Limone sul Garda (BS) - Trentino / Lombardia", desc: "Straordinario evento internazionale lungo le sponde settentrionali del Lago di Garda.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Dolomitica Run Half Marathon Val Rendena", dist: "21.1", location: "Pinzolo (TN) - Trentino", desc: "Etichetta Bronzo FIDAL. Percorso alpino immerso nelle Dolomiti della Val Rendena.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Trento Half Marathon", dist: "21.1", location: "Trento (TN) - Trentino", desc: "Etichetta Argento FIDAL. Veloce mezza maratona autunnale nel centro storico.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Terni Half Marathon / Mezza e Maratona di San Valentino", dist: "42.2", location: "Terni (TR) - Umbria", desc: "Percorso romantico e naturalistico vicino alla Cascata delle Marmore.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Strasimeno Marathon / Half Marathon", dist: "42.2", location: "Castiglione del Lago (PG) - Umbria", desc: "La leggendaria maratona che compie l'intero giro attorno al Lago Trasimeno.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Mezza Maratona Citta' di Foligno", dist: "21.1", location: "Foligno (PG) - Umbria", desc: "Tracciato pianeggiante nella valle Umbra.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Aosta 21K Half Marathon", dist: "21.1", location: "Aosta (AO) - Valle d'Aosta", desc: "Percorso alpino con vista sui monumenti romani di Aosta.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Romeo & Giulietta Run Half Marathon", dist: "21.1", location: "Verona (VR) - Veneto", desc: "Etichetta Oro FIDAL. Romantico arrivo all'interno dell'Arena di Verona.", shoe: "Mizuno Wave Neo Vista 2 (Reattiva)" },
+                    { name: "Maratonina della Vittoria", dist: "21.1", location: "Vittorio Veneto (TV) - Veneto", desc: "Tracciato storico tra le colline trevigiane.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Dogi's Half Marathon", dist: "21.1", location: "Fiesso d'Artico (VE) - Veneto", desc: "Percorso d'arte e ville venete lungo la Riviera del Brenta.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Padova Half Marathon / Padova Marathon", dist: "42.2", location: "Padova (PD) - Veneto", desc: "Etichetta Argento FIDAL. Spettacolare arrivo in Prato della Valle.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Bibione Half Marathon", dist: "21.1", location: "Bibione (VE) - Veneto", desc: "Tracciato turistico sul litorale e pineta di Bibione.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Jesolo Moonlight Half Marathon", dist: "21.1", location: "Jesolo (VE) - Veneto", desc: "Etichetta Argento FIDAL. Suggestiva mezza maratona serale al chiaro di luna.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Valle dell'Agno Half Marathon", dist: "21.1", location: "Trissino (VI) - Veneto", desc: "Percorso nella valle vicentina.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "M6C 21KM", dist: "21.1", location: "Villaverta (VI) - Veneto", desc: "Tracciato podistico vicentino.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "La Mezza di Treviso", dist: "21.1", location: "Treviso (TV) - Veneto", desc: "Percorso tra le mura e i fiumi della Marca Trevigiana.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Venicemarathon / Venice Half Marathon", dist: "42.2", location: "Venezia (VE) - Veneto", desc: "Etichetta Oro FIDAL. Arrivo iconico in Piazza San Marco a Venezia.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina di San Biagio", dist: "21.1", location: "San Biagio di Callalta (TV) - Veneto", desc: "Tracciato trevigiano pianeggiante.", shoe: "Mizuno Wave Neo Vista 2" },
+                    { name: "Verona Run Marathon / Verona Run Halfmarathon", dist: "42.2", location: "Verona (VR) - Veneto", desc: "Etichetta Argento FIDAL. Maratona e mezza d'autunno tra i monumenti UNESCO.", shoe: "Brooks Glycerin 23 GTS" },
+                    { name: "Maratonina della Citta' Murata", dist: "21.1", location: "Cittadella (PD) - Veneto", desc: "Etichetta Argento FIDAL. Percorso intorno e dentro le mura medievali.", shoe: "Mizuno Wave Neo Vista 2" }
+                ];
+
                 this.initCloudSync();
             }
 
-            applyBackgroundImage() {
-                document.body.style.backgroundImage = `
-                    radial-gradient(circle at top center, rgba(16, 185, 129, 0.14), transparent 55%),
-                    linear-gradient(180deg, rgba(10, 18, 32, 0.72), rgba(10, 18, 32, 0.90)),
-                    url("${this.bgImageUrl}")
-                `;
+            getOrCreateDeviceId() {
+                let devId = localStorage.getItem('running_coach_device_id');
+                if (!devId) {
+                    devId = 'dev_' + Math.random().toString(36).substring(2) + Date.now().toString(36);
+                    localStorage.setItem('running_coach_device_id', devId);
+                }
+                return devId;
             }
 
-            handleBackgroundUpload(event) {
-                const file = event.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    this.bgImageUrl = e.target.result;
-                    localStorage.setItem('running_coach_bg_url', this.bgImageUrl);
-                    this.applyBackgroundImage();
-                };
-                reader.readAsDataURL(file);
+            isUserVip() {
+                if (this.profile && this.profile.is_vip) return true;
+                if (this.profile && this.profile.created_at) {
+                    let createdDate = new Date(this.profile.created_at);
+                    let now = new Date();
+                    let diffTime = now - createdDate;
+                    let diffDays = diffTime / (1000 * 60 * 60 * 24);
+                    if (diffDays <= 30) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            getTrialDaysRemaining() {
+                if (!this.profile || !this.profile.created_at) return 30;
+                let createdDate = new Date(this.profile.created_at);
+                let expiryDate = new Date(createdDate.getTime() + (30 * 24 * 60 * 60 * 1000));
+                let daysLeft = Math.ceil((expiryDate - new Date()) / (1000 * 60 * 60 * 24));
+                return Math.max(0, daysLeft);
             }
 
             async initCloudSync() {
@@ -678,17 +858,11 @@
                     this.userId = session.user.id;
                     this.userEmail = session.user.email || "utente@email.com";
                     document.getElementById('cloud-status').innerText = "Cloud Sincronizzato ☁️ (Supabase Connesso)";
+                    document.getElementById('cloud-status').className = "bg-slate-800 text-center text-[10px] text-emerald-400 py-1 border-b border-slate-700";
                     await this.loadUserData();
                 } catch (e) {
                     this.showScreen('screen-auth');
                 }
-            }
-
-            showScreen(screenId) {
-                ['screen-auth', 'screen-onboarding', 'screen-dashboard', 'screen-detail', 'screen-races', 'screen-info', 'screen-settings'].forEach(id => {
-                    document.getElementById(id).classList.add('hidden');
-                });
-                document.getElementById(screenId).classList.remove('hidden');
             }
 
             togglePasswordVisibility(fieldId, iconId) {
@@ -718,6 +892,8 @@
                 else {
                     this.userId = data.session.user.id;
                     this.userEmail = data.session.user.email;
+                    document.getElementById('cloud-status').innerText = "Cloud Sincronizzato ☁️ (Supabase Connesso)";
+                    document.getElementById('cloud-status').className = "bg-slate-800 text-center text-[10px] text-emerald-400 py-1 border-b border-slate-700";
                     await this.loadUserData();
                 }
             }
@@ -736,15 +912,1709 @@
                 try {
                     const { data } = await supabaseClient.from('runners').select('*').eq('user_id', this.userId).maybeSingle();
                     if (data) {
-                        this.profile = data.profile || this.profile;
+                        this.profile = data.profile || { is_vip: false, vip_requested: false, created_at: new Date().toISOString(), device_id: this.getOrCreateDeviceId() };
+                        if (!this.profile.created_at) this.profile.created_at = new Date().toISOString();
+                        if (!this.profile.device_id) this.profile.device_id = this.getOrCreateDeviceId();
                         this.fullPlan = data.full_plan || null;
                         this.shoes = data.shoes || [];
                         this.races = data.races || [];
                         this.avatarUrl = data.avatar_url || this.avatarUrl;
                         document.getElementById('dashboard-avatar').src = this.avatarUrl;
+                    } else {
+                        this.profile.created_at = new Date().toISOString();
+                        this.profile.device_id = this.getOrCreateDeviceId();
+                        this.shoes = [];
+                        await this.saveData();
                     }
                 } catch (e) {}
-                this.showScreen(this.fullPlan && this.fullPlan.weeks ? 'screen-dashboard' : 'screen-onboarding');
+                this.evaluateStartupScreen();
+                this.checkAndShowWelcomeModal();
+            }
+
+            checkAndShowWelcomeModal() {
+                if (!localStorage.getItem('running_coach_welcomed')) document.getElementById('welcome-modal').classList.remove('hidden');
+            }
+
+            closeWelcomeModal() {
+                localStorage.setItem('running_coach_welcomed', 'true');
+                document.getElementById('welcome-modal').classList.add('hidden');
+            }
+
+            showVipInfoModal() { document.getElementById('vip-info-modal').classList.remove('hidden'); }
+            closeVipInfoModal() { document.getElementById('vip-info-modal').classList.add('hidden'); }
+
+            unlockVipWithCode() {
+                const inputCode = document.getElementById('vip-secret-input').value.trim().toUpperCase();
+                if (!inputCode) { alert("Inserisci un codice valido."); return; }
+
+                const email = (this.userEmail || "").trim().toLowerCase();
+                if (!email) { alert("Errore: effettua prima il login con la tua email."); return; }
+
+                const emailPrefix = email.split('@')[0].replace(/[^a-z0-9]/gi, '').toUpperCase();
+                const expectedCode = ("RUN" + emailPrefix + "PRO").toUpperCase();
+
+                if (inputCode === expectedCode) {
+                    this.profile.is_vip = true;
+                    this.profile.vip_requested = false;
+                    this.saveData();
+                    this.renderDashboard();
+                    alert("🎉 Codice verificato con successo! Account VIP permanente attivato ⭐.");
+                    this.closeSettings();
+                } else {
+                    alert("❌ Codice non valido per questa email. Controlla di aver inserito il codice corretto ricevuto via email.");
+                }
+            }
+
+            openVipEmailRequest() {
+                this.profile.vip_requested = true;
+                this.saveData();
+                const userEmail = this.userEmail || "Non specificata";
+                const subject = encodeURIComponent("Invio Ricevuta Donazione VIP - Running Coach Pro");
+                const body = encodeURIComponent(
+                    `Ciao Jovy,\n\nHo effettuato la donazione di supporto di 3€ per Running Coach Pro.\n` +
+                    `Allego la ricevuta / conferma di pagamento.\n` +
+                    `La mia email registrata nell'app è: ${userEmail}\n\n` +
+                    `Attendo il mio codice VIP personale. Grazie!`
+                );
+                window.location.href = `mailto:jovy1972@gmail.com?subject=${subject}&body=${body}`;
+            }
+
+            showScreen(screenId) {
+                ['screen-auth', 'screen-onboarding', 'screen-dashboard', 'screen-detail', 'screen-races', 'screen-info', 'screen-settings'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById(screenId).classList.remove('hidden');
+            }
+
+            async saveData() {
+                if (!this.userId || this.isSaving) return;
+                this.isSaving = true;
+                try {
+                    await supabaseClient.from('runners').upsert({
+                        user_id: this.userId, profile: this.profile, full_plan: this.fullPlan,
+                        shoes: this.shoes, races: this.races, avatar_url: this.avatarUrl, updated_at: new Date()
+                    }, { onConflict: 'user_id' });
+                } catch (e) {}
+                finally { setTimeout(() => { this.isSaving = false; }, 2000); }
+            }
+
+            evaluateStartupScreen() {
+                if (this.fullPlan && this.fullPlan.weeks && this.fullPlan.weeks.length > 0) {
+                    this.determineCurrentWeekIndex();
+                    this.renderDashboard();
+                    this.showScreen('screen-dashboard');
+                } else {
+                    document.getElementById('disclaimer-check').checked = false;
+                    this.showScreen('screen-onboarding');
+                }
+            }
+
+            determineCurrentWeekIndex() {
+                if (!this.fullPlan || !this.fullPlan.weeks) return;
+                let today = new Date(); today.setHours(0,0,0,0);
+
+                let foundIndex = 0;
+                for (let i = 0; i < this.fullPlan.weeks.length; i++) {
+                    let w = this.fullPlan.weeks[i];
+                    if (w.days && w.days.length > 0) {
+                        let firstDayDate = new Date(w.days[0].dateKey);
+                        let lastDayDate = new Date(w.days[w.days.length - 1].dateKey);
+                        lastDayDate.setHours(23,59,59,999);
+
+                        if (today >= firstDayDate && today <= lastDayDate) {
+                            foundIndex = i;
+                            break;
+                        } else if (today > lastDayDate) {
+                            foundIndex = i;
+                        }
+                    }
+                }
+                this.selectedWeekIndex = foundIndex;
+            }
+
+            openEditPlan() {
+                if (this.profile) {
+                    if (this.profile.gender) document.getElementById('profile-gender').value = this.profile.gender;
+                    if (this.profile.age) document.getElementById('profile-age').value = this.profile.age;
+                    if (this.profile.weight) document.getElementById('profile-weight').value = this.profile.weight;
+                    if (this.profile.build) document.getElementById('profile-build').value = this.profile.build;
+                    if (this.profile.level) document.getElementById('profile-level').value = this.profile.level;
+                    if (this.profile.raceType) {
+                        document.getElementById('profile-race-type').value = this.profile.raceType;
+                        this.handleRaceTypeChange();
+                    }
+                    if (this.profile.weeksCount) document.getElementById('profile-weeks').value = this.profile.weeksCount;
+                    if (this.profile.qualityDay) document.getElementById('profile-quality-day').value = this.profile.qualityDay;
+                    if (this.profile.longDay) document.getElementById('profile-long-day').value = this.profile.longDay;
+                    if (this.profile.trainDays) {
+                        const checkboxes = document.querySelectorAll('input[name="train-day"]');
+                        checkboxes.forEach(cb => {
+                            cb.checked = this.profile.trainDays.includes(cb.value);
+                        });
+                    }
+                }
+                document.getElementById('disclaimer-check').checked = false;
+                document.getElementById('onboarding-title').innerText = "Modifica Giorni / Piano";
+                document.getElementById('onboarding-subtitle').innerText = "Aggiorna i giorni di allenamento o i parametri mantenendo il tuo storico.";
+                document.getElementById('btn-cancel-onboarding').classList.remove('hidden');
+                this.showScreen('screen-onboarding');
+            }
+
+            cancelOnboarding() {
+                document.getElementById('btn-cancel-onboarding').classList.add('hidden');
+                this.showScreen('screen-dashboard');
+            }
+
+            handleRaceTypeChange() {
+                const raceType = document.getElementById('profile-race-type').value;
+                if (!this.isUserVip() && raceType !== '5k' && raceType !== '10k') {
+                    alert("⭐ Questa distanza personalizzata o avanzata richiede un account VIP o un periodo di prova attivo.");
+                    document.getElementById('profile-race-type').value = '10k';
+                    this.handleRaceTypeChange();
+                    return;
+                }
+
+                const fieldTime = document.getElementById('field-time-target');
+                const fieldCustomKm = document.getElementById('field-custom-goal-km');
+                const fieldKm = document.getElementById('field-ultra-km');
+                const fieldHours = document.getElementById('field-ultra-hours');
+                const labelTime = document.getElementById('label-time-target');
+
+                fieldTime.classList.add('hidden');
+                fieldCustomKm.classList.add('hidden');
+                fieldKm.classList.add('hidden');
+                fieldHours.classList.add('hidden');
+
+                if (raceType === '5k' || raceType === '10k' || raceType === 'half' || raceType === 'marathon') {
+                    fieldTime.classList.remove('hidden');
+                    labelTime.innerText = `Tempo Obiettivo ${raceType === 'half' ? 'Mezza Maratona' : raceType === 'marathon' ? 'Maratona' : raceType}`;
+                } else if (raceType === 'custom_km') {
+                    fieldCustomKm.classList.remove('hidden');
+                } else if (raceType === 'ultra_km') {
+                    fieldKm.classList.remove('hidden');
+                } else if (raceType === 'ultra_time') {
+                    fieldHours.classList.remove('hidden');
+                }
+            }
+
+            handleUltraHoursChange() {
+                const val = document.getElementById('profile-ultra-hours-select').value;
+                document.getElementById('field-ultra-manual-hours').classList.toggle('hidden', val !== 'manual');
+            }
+
+            handleRaceDistChange() {
+                const val = document.getElementById('race-dist-select').value;
+                document.getElementById('field-custom-dist').classList.toggle('hidden', val !== 'custom_km');
+            }
+
+            parseTimeToSeconds() {
+                const hrs = parseInt(document.getElementById('target-hours').value) || 0;
+                const mins = parseInt(document.getElementById('target-minutes').value) || 0;
+                let totalSec = (hrs * 3600) + (mins * 60);
+                return totalSec > 0 ? totalSec : 3000;
+            }
+
+            formatSecondsToPace(secPerKm) {
+                if (isNaN(secPerKm) || secPerKm < 180) secPerKm = 300;
+                let mins = Math.floor(secPerKm / 60);
+                let secs = Math.round(secPerKm % 60);
+                if (secs === 60) {
+                    mins += 1;
+                    secs = 0;
+                }
+                return `${mins}'${secs < 10 ? '0' : ''}${secs}"`;
+            }
+
+            parsePaceToSeconds(paceStr) {
+                if (!paceStr || typeof paceStr !== 'string') return 360;
+                const match = paceStr.match(/(\d+)'(\d{2})"/);
+                if (!match) return 360;
+                return (parseInt(match[1], 10) * 60) + parseInt(match[2], 10);
+            }
+
+            formatDurationMinutes(totalMinutes) {
+                const mins = Math.max(15, Math.round(totalMinutes));
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                if (h > 0 && m > 0) return `${h}h ${m}min`;
+                if (h > 0) return `${h}h`;
+                return `${m} min`;
+            }
+
+            parseDurationLabelToMinutes(label) {
+                if (!label || typeof label !== 'string') return 0;
+                const hrsMatch = label.match(/(\d+)\s*h/);
+                const minsMatch = label.match(/(\d+)\s*min/);
+                const h = hrsMatch ? parseInt(hrsMatch[1], 10) : 0;
+                const m = minsMatch ? parseInt(minsMatch[1], 10) : 0;
+                return (h * 60) + m;
+            }
+
+            calculatePaces() {
+                const raceType = document.getElementById('profile-race-type').value;
+                const level = document.getElementById('profile-level').value;
+                const age = parseInt(document.getElementById('profile-age').value) || 40;
+                const weight = parseFloat(document.getElementById('profile-weight').value) || 70;
+                const build = document.getElementById('profile-build').value;
+
+                let totalSec = this.parseTimeToSeconds();
+                let distanceKm = 10;
+
+                if (raceType === '5k') distanceKm = 5;
+                else if (raceType === '10k') distanceKm = 10;
+                else if (raceType === 'half') distanceKm = 21.1;
+                else if (raceType === 'marathon') distanceKm = 42.2;
+                else if (raceType === 'custom_km') distanceKm = parseFloat(document.getElementById('profile-custom-km-input').value) || 21;
+                else if (raceType === 'ultra_km' || raceType === 'ultra_time') distanceKm = 42.2;
+
+                let racePaceSec = totalSec / distanceKm;
+                if (racePaceSec < 200) racePaceSec = 300;
+
+                if (raceType === 'custom_km' || raceType === 'ultra_km' || raceType === 'ultra_time') {
+                    let baseRef = level === 'evoluto' ? 245 : level === 'intermedio' ? 285 : 330;
+                    if (age > 50) baseRef += Math.min(10, Math.round((age - 50) * 0.8));
+                    if (build === 'pesante' || weight > 85) baseRef += 8;
+                    else if (build === 'leggero' && weight < 65) baseRef -= 4;
+                    if (raceType === 'ultra_km' || raceType === 'ultra_time') {
+                        baseRef += level === 'evoluto' ? 10 : level === 'intermedio' ? 12 : 15;
+                    }
+                    racePaceSec = baseRef;
+                }
+
+                let slowOffset = level === 'evoluto' ? 45 : level === 'intermedio' ? 52 : 60;
+                if (age > 50) slowOffset += Math.min(10, Math.round((age - 50) * 0.8));
+                if (build === 'pesante' || weight > 85) slowOffset += 7;
+                else if (build === 'leggero' && weight < 65) slowOffset -= 4;
+
+                if (raceType === 'half' || raceType === 'marathon' || raceType === 'ultra_km' || raceType === 'ultra_time') {
+                    slowOffset += 5;
+                }
+
+                let slowPaceSec = racePaceSec + slowOffset;
+
+                const minSlowSec = level === 'evoluto' ? 275 : level === 'intermedio' ? 325 : 375;
+                const maxSlowSec = level === 'evoluto' ? 305 : level === 'intermedio' ? 355 : 410;
+                slowPaceSec = Math.min(maxSlowSec, Math.max(minSlowSec, slowPaceSec));
+
+                const recoveryExtraSec = level === 'evoluto' ? 12 : level === 'intermedio' ? 14 : 15;
+                const recoveryPaceSec = slowPaceSec + recoveryExtraSec;
+
+                // Gerarchia garantita: tempo, race e intervalFast sono SEMPRE più veloci di slowPaceSec
+                let tempoPaceSec = Math.min(slowPaceSec - 18, Math.max(210, racePaceSec + Math.round(slowOffset * 0.35)));
+                let raceTargetSec = Math.min(tempoPaceSec - 10, Math.max(200, Math.min(racePaceSec, slowPaceSec - 28)));
+                let intervalFastSec = Math.min(raceTargetSec - 10, Math.max(195, raceTargetSec - (level === 'evoluto' ? 16 : level === 'intermedio' ? 12 : 10)));
+                let intervalMediumSec = Math.min(tempoPaceSec - 5, Math.max(205, Math.round((tempoPaceSec + raceTargetSec) / 2)));
+                let intervalRecSec = slowPaceSec + 10;
+
+                return {
+                    slow: this.formatSecondsToPace(slowPaceSec),
+                    recovery: this.formatSecondsToPace(recoveryPaceSec),
+                    tempo: this.formatSecondsToPace(tempoPaceSec),
+                    race: this.formatSecondsToPace(raceTargetSec),
+                    intervalFast: this.formatSecondsToPace(intervalFastSec),
+                    intervalMedium: this.formatSecondsToPace(intervalMediumSec),
+                    intervalRec: this.formatSecondsToPace(intervalRecSec)
+                };
+            }
+
+            getRaceCalibration(raceType, level, weeksCount, customTargetKm = 25, ultraTargetHours = 6) {
+                const wTotal = Math.max(4, parseInt(weeksCount, 10) || 6);
+                const lvl = ['principiante', 'intermedio', 'evoluto'].includes(level) ? level : 'principiante';
+
+                const configs = {
+                    '5k': {
+                        startLongKm: lvl === 'principiante' ? 8 : lvl === 'intermedio' ? 10 : 12,
+                        peakLongKm: lvl === 'principiante' ? 12 : lvl === 'intermedio' ? 15 : 18,
+                        baseWeekKm: lvl === 'principiante' ? 20 : lvl === 'intermedio' ? 28 : 38,
+                        maxMidKm: lvl === 'principiante' ? 7 : lvl === 'intermedio' ? 9 : 11
+                    },
+                    '10k': {
+                        startLongKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14,
+                        peakLongKm: lvl === 'principiante' ? 15 : lvl === 'intermedio' ? 18 : 22,
+                        baseWeekKm: lvl === 'principiante' ? 22 : lvl === 'intermedio' ? 32 : 44,
+                        maxMidKm: lvl === 'principiante' ? 8 : lvl === 'intermedio' ? 10 : 12
+                    },
+                    'half': {
+                        startLongKm: lvl === 'principiante' ? 11 : lvl === 'intermedio' ? 13 : 16,
+                        peakLongKm: lvl === 'principiante' ? 18 : lvl === 'intermedio' ? 21 : 24,
+                        baseWeekKm: lvl === 'principiante' ? 26 : lvl === 'intermedio' ? 36 : 48,
+                        maxMidKm: lvl === 'principiante' ? 9 : lvl === 'intermedio' ? 11 : 13
+                    },
+                    'marathon': {
+                        startLongKm: lvl === 'principiante' ? 13 : lvl === 'intermedio' ? 16 : 19,
+                        peakLongKm: lvl === 'principiante' ? 25 : lvl === 'intermedio' ? 28 : 31,
+                        baseWeekKm: lvl === 'principiante' ? 28 : lvl === 'intermedio' ? 38 : 50,
+                        maxMidKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14
+                    },
+                    'custom_km': {
+                        startLongKm: Math.min(24, Math.max(8, Math.round((customTargetKm || 25) * 0.35))),
+                        peakLongKm: Math.min(30, Math.max(12, Math.round((customTargetKm || 25) * 0.65))),
+                        baseWeekKm: lvl === 'principiante' ? 26 : lvl === 'intermedio' ? 36 : 48,
+                        maxMidKm: lvl === 'principiante' ? 9 : lvl === 'intermedio' ? 11 : 13
+                    },
+                    'ultra_km': {
+                        startLongKm: lvl === 'principiante' ? 15 : lvl === 'intermedio' ? 18 : 22,
+                        peakLongKm: lvl === 'principiante' ? 26 : lvl === 'intermedio' ? 30 : 35,
+                        baseWeekKm: lvl === 'principiante' ? 30 : lvl === 'intermedio' ? 40 : 52,
+                        maxMidKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14
+                    },
+                    'ultra_time': {
+                        isTimeBased: true,
+                        startLongMin: lvl === 'principiante' ? 90 : lvl === 'intermedio' ? 105 : 120,
+                        peakLongMin: lvl === 'principiante' ? Math.min(130, Math.max(95, Math.round((ultraTargetHours || 6) * 21))) : lvl === 'intermedio' ? Math.min(165, Math.max(115, Math.round((ultraTargetHours || 6) * 25))) : Math.min(200, Math.max(130, Math.round((ultraTargetHours || 6) * 29))),
+                        baseWeekKm: lvl === 'principiante' ? 28 : lvl === 'intermedio' ? 38 : 50,
+                        maxMidKm: lvl === 'principiante' ? 10 : lvl === 'intermedio' ? 12 : 14
+                    }
+                };
+
+                const cfg = configs[raceType] || configs['10k'];
+                return {
+                    ...cfg,
+                    raceType,
+                    level: lvl,
+                    weeksCount: wTotal
+                };
+            }
+
+            getLongTargetForWeek(cal, weekIndex, isDeloadWeek, isTaperWeek, slowPaceSec) {
+                const { weeksCount, startLongKm, peakLongKm, isTimeBased, startLongMin, peakLongMin } = cal;
+                const buildWeeks = Math.max(1, weeksCount - (weeksCount >= 6 ? 1 : 0));
+                const progress = Math.min(1, weekIndex / Math.max(1, buildWeeks - 1));
+                const deloadFactor = (!isTaperWeek && isDeloadWeek) ? 0.8 : 1;
+
+                if (isTimeBased) {
+                    if (isTaperWeek) {
+                        const taperMin = Math.max(60, Math.min(90, Math.round(peakLongMin * 0.62)));
+                        return {
+                            minutes: taperMin,
+                            km: +((taperMin * 60) / slowPaceSec).toFixed(1),
+                            label: this.formatDurationMinutes(taperMin)
+                        };
+                    }
+                    const rawMin = startLongMin + (peakLongMin - startLongMin) * progress;
+                    const mins = Math.min(peakLongMin, Math.max(60, Math.round((rawMin * deloadFactor) / 5) * 5));
+                    return {
+                        minutes: mins,
+                        km: +((mins * 60) / slowPaceSec).toFixed(1),
+                        label: this.formatDurationMinutes(mins)
+                    };
+                }
+
+                if (isTaperWeek) {
+                    const taperKm = Math.max(8, Math.round(peakLongKm * 0.62));
+                    return { km: taperKm, label: `${taperKm} km` };
+                }
+
+                const rawKm = startLongKm + (peakLongKm - startLongKm) * progress;
+                const km = Math.min(peakLongKm, Math.max(6, Math.round(rawKm * deloadFactor)));
+                return { km, label: `${km} km` };
+            }
+
+            formatDateKey(d) {
+                let year = d.getFullYear();
+                let month = String(d.getMonth() + 1).padStart(2, '0');
+                let day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            formatDisplayDate(dStr) {
+                if (!dStr) return "";
+                let parts = dStr.split('-');
+                if (parts.length !== 3) return dStr;
+                let d = new Date(parts[0], parts[1] - 1, parts[2]);
+                return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+            }
+
+            generatePlan() {
+                if (!document.getElementById('disclaimer-check').checked) {
+                    alert("Per favore, accetta l'esonero di responsabilità spuntando la casella prima di continuare.");
+                    return;
+                }
+
+                let weeksCount = parseInt(document.getElementById('profile-weeks').value) || 6;
+                const targetDateInput = document.getElementById('profile-race-target-date').value;
+
+                if (targetDateInput) {
+                    if (!this.isUserVip()) {
+                        alert("⭐ Il calcolo automatico basato sulla data della gara richiede un account VIP o prova attiva.");
+                    } else {
+                        let raceDate = new Date(targetDateInput);
+                        let today = new Date(); today.setHours(0,0,0,0);
+                        let diffTime = raceDate - today;
+                        let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        let calculatedWeeks = Math.floor(diffDays / 7);
+                        if (calculatedWeeks > 0) {
+                            weeksCount = Math.min(24, Math.max(2, calculatedWeeks));
+                        } else {
+                            alert("⚠️ La data della gara selezionata è già passata o troppo vicina! Verrà usata la durata standard.");
+                        }
+                    }
+                }
+
+                if (!this.isUserVip() && weeksCount > 8) {
+                    alert("⭐ Le tabelle superiori a 8 settimane richiedono un account VIP o prova attiva.");
+                    return;
+                }
+
+                const selectedDays = Array.from(document.querySelectorAll('input[name="train-day"]:checked')).map(cb => cb.value);
+                if (selectedDays.length === 0) { alert("Seleziona almeno un giorno di allenamento!"); return; }
+
+                const qualityDay = document.getElementById('profile-quality-day').value;
+                const longDay = document.getElementById('profile-long-day').value;
+
+                if (!selectedDays.includes(qualityDay) || !selectedDays.includes(longDay)) {
+                    alert(`Attenzione: Il giorno di qualità (${qualityDay}) e il giorno del lungo (${longDay}) devono essere inclusi tra i giorni di allenamento selezionati!`);
+                    return;
+                }
+
+                const raceType = document.getElementById('profile-race-type').value;
+                const hrs = document.getElementById('target-hours').value;
+                const mins = document.getElementById('target-minutes').value;
+                const targetInputStr = `${hrs}h ${mins}m`;
+
+                const age = parseInt(document.getElementById('profile-age').value) || 40;
+                const weight = parseFloat(document.getElementById('profile-weight').value) || 70;
+                const build = document.getElementById('profile-build').value;
+                const level = document.getElementById('profile-level').value;
+                const customTargetKm = parseFloat(document.getElementById('profile-custom-km-input').value) || 25;
+
+                let isTimeUltra = (raceType === 'ultra_time');
+                let isUltra = (raceType === 'ultra_km' || isTimeUltra);
+                let isLongRoad = (raceType === 'half' || raceType === 'marathon' || raceType === 'custom_km');
+
+                let ultraTargetHours = 6;
+                if (isTimeUltra) {
+                    const selVal = document.getElementById('profile-ultra-hours-select').value;
+                    if (selVal === 'manual') {
+                        ultraTargetHours = Math.max(1, Math.min(48, parseInt(document.getElementById('profile-ultra-manual-hours-input').value) || 6));
+                    } else {
+                        ultraTargetHours = parseInt(selVal, 10) || 6;
+                    }
+                }
+
+                const cal = this.getRaceCalibration(raceType, level, weeksCount, customTargetKm, ultraTargetHours);
+                let baseKm = cal.baseWeekKm;
+
+                if (selectedDays.length <= 3) baseKm = Math.round(baseKm * 0.88);
+                else if (selectedDays.length >= 5) baseKm = Math.round(baseKm * 1.10);
+
+                if (build === 'pesante' || age > 50) {
+                    if (!isUltra) baseKm = Math.max(18, baseKm - 2);
+                }
+
+                const paces = this.calculatePaces();
+                const slowPaceSec = this.parsePaceToSeconds(paces.slow);
+
+                this.profile = {
+                    ...this.profile,
+                    gender: document.getElementById('profile-gender').value,
+                    age: age,
+                    weight: weight,
+                    build: build,
+                    level: level,
+                    raceType: raceType,
+                    ultraTargetHours: ultraTargetHours,
+                    customTargetKm: customTargetKm,
+                    targetTime: targetInputStr,
+                    weeksCount: weeksCount,
+                    trainDays: selectedDays,
+                    qualityDay: qualityDay,
+                    longDay: longDay
+                };
+
+                const repsShort = level === 'evoluto' ? 10 : level === 'intermedio' ? 8 : 6;
+                const repsMed = level === 'evoluto' ? 5 : level === 'intermedio' ? 4 : 3;
+                const repsLong = level === 'evoluto' ? 3 : 2;
+                const hillReps = level === 'evoluto' ? 10 : level === 'intermedio' ? 8 : 6;
+
+                let qualityPool = [];
+
+                if (raceType === '5k' || raceType === '10k') {
+                    qualityPool = [
+                        {
+                            name: "Ripetute Brevi (Velocità & Brillantezza)",
+                            calcKm: () => +(3 + (repsShort * 0.4) + (repsShort * 0.15)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km) + 4 allunghi.\n• Blocco: ${repsShort} x 400m a ${p.intervalFast}/km (Recupero 1'30" jogging/camminata).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Fartlek Strutturato (Cambi di Ritmo)",
+                            calcKm: () => level === 'evoluto' ? 8.5 : level === 'intermedio' ? 7.5 : 6.5,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '6' : '8'} x (1 min forte a ${p.intervalFast}/km + 1 min lento a ${p.slow}/km).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Forza & Salite Brevi (Potenza Muscolare)",
+                            calcKm: () => level === 'evoluto' ? 8.0 : level === 'intermedio' ? 7.0 : 6.0,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2.5 km in piano a ${p.slow}/km.\n• Blocco: ${hillReps} x 100m in salita moderata (5-6%) spingendo con frequenza, recupero discesa al passo + 1 km in piano a ritmo gara (${p.race}/km).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Ripetute Medie (Soglia & Ritmo Gara)",
+                            calcKm: () => +(3 + repsMed + (repsMed * 0.3)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.race}/km (Recupero 2 min attivo a ${p.intervalRec}/km).\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Fartlek Piramidale (Resistenza alla Velocità)",
+                            calcKm: () => level === 'evoluto' ? 9.0 : level === 'intermedio' ? 7.5 : 6.5,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: Variazioni 1'-2'-3'-2'-1' a ${p.intervalMedium}/km con recuperi uguali a ${p.slow}/km.\n• Defaticamento: 1 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        }
+                    ];
+                } else if (isLongRoad) {
+                    qualityPool = [
+                        {
+                            name: "Ripetute Medie (Soglia Aerobica)",
+                            calcKm: () => +(3.5 + repsMed + (repsMed * 0.3)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsMed} x 1000m a ${p.intervalMedium}/km (Recupero 2 min a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Fartlek Collinare / Variazioni di Ritmo",
+                            calcKm: () => level === 'evoluto' ? 10.5 : level === 'intermedio' ? 9.0 : 7.5,
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (2 min a ${p.tempo}/km su percorso mosso o variato + 2 min recupero a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Ripetute Lunghe (Tenuta Specifica)",
+                            calcKm: () => +(3.5 + (repsLong * 2) + (repsLong * 0.4)).toFixed(1),
+                            buildDesc: (realKm, p) => `• Riscaldamento: 2 km corsa lenta (${p.slow}/km).\n• Blocco: ${repsLong} x 2000m a ${p.race}/km (Recupero 2'30" a ${p.slow}/km).\n• Defaticamento: 1.5 km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        },
+                        {
+                            name: "Corsa Media Progressiva (Controllo Ritmo)",
+                            calcKm: () => level === 'evoluto' ? 11.0 : level === 'intermedio' ? 9.5 : 8.0,
+                            buildDesc: (realKm, p) => `• Avvio: 2 km lenti (${p.slow}/km).\n• Parte Centrale: ${+(realKm - 3).toFixed(1)} km in progressione da ${p.slow}/km fino a ritmo medio/gara (${p.tempo}/km → ${p.race}/km).\n• Chiusura: 1 km defaticamento (${p.slow}/km) (Totale sessione: ${realKm} km).`
+                        }
+                    ];
+                } else {
+                    qualityPool = [
+                        {
+                            name: "Fartlek Aerobico a Tempo (Cambio Passo Controllato)",
+                            calcKm: () => level === 'evoluto' ? 12.0 : level === 'intermedio' ? 10.5 : 8.5,
+                            calcMinutes: () => level === 'evoluto' ? 60 : level === 'intermedio' ? 58 : 55,
+                            buildDesc: (realKm, p, durLabel) => {
+                                if (isTimeUltra) {
+                                    const reps = level === 'principiante' ? 5 : 7;
+                                    const blockMin = reps * 5;
+                                    return `• Durata totale: ${durLabel} (circa ~${realKm} km indicativi).\n• Riscaldamento: 15 min di corsa facile a ${p.slow}/km.\n• Blocco centrale (${blockMin} min): ${reps} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di ritmo.\n• Defaticamento: ultimi 10-15 min sciolti a ${p.recovery}/km.`;
+                                }
+                                return `• Riscaldamento: 2.5 km a ${p.slow}/km.\n• Blocco: ${level === 'principiante' ? '5' : '7'} x (3 min a ${p.tempo}/km + 2 min a ${p.slow}/km) per abituare le gambe ai cambi di pendenza/ritmo.\n• Defaticamento: 1.5 km (${p.slow}/km) (Totale sessione: ${realKm} km).`;
+                            }
+                        },
+                        {
+                            name: "Forza Resistente / Collinare a Tempo",
+                            calcKm: () => level === 'evoluto' ? 12.5 : level === 'intermedio' ? 11.0 : 8.8,
+                            calcMinutes: () => level === 'evoluto' ? 65 : level === 'intermedio' ? 60 : 58,
+                            buildDesc: (realKm, p, durLabel) => {
+                                if (isTimeUltra) {
+                                    return `• Durata totale: ${durLabel} su percorso ondulato o salita dolce (circa ~${realKm} km indicativi).\n• Riscaldamento: 12 min in piano a ${p.slow}/km.\n• Blocco centrale: 36 min mantenendo cadenza regolare (circa 170 spm) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Defaticamento: 10 min facili in piano (ottimo per tendini e stabilità plantare).`;
+                                }
+                                const warm = 1.5;
+                                const cool = 1.0;
+                                const central = +(realKm - warm - cool).toFixed(1);
+                                return `• Riscaldamento: ${warm} km in piano a ${p.slow}/km.\n• Blocco centrale: ${central} km su percorso ondulato o salita dolce mantenendo frequenza di passo regolare (170 spm circa) senza forzare in salita (${p.slow}/km) e sciogliendo in discesa.\n• Defaticamento: ${cool} km lento in piano (${p.slow}/km) (Totale sessione: ${realKm} km).`;
+                            }
+                        },
+                        {
+                            name: "Progressivo di Tenuta Ultra a Tempo",
+                            calcKm: () => level === 'evoluto' ? 13.0 : level === 'intermedio' ? 11.5 : 9.0,
+                            calcMinutes: () => level === 'evoluto' ? 65 : level === 'intermedio' ? 60 : 55,
+                            buildDesc: (realKm, p, durLabel) => {
+                                if (isTimeUltra) {
+                                    return `• Durata totale: ${durLabel} (circa ~${realKm} km indicativi).\n• Primi 35 min: corsa aerobica molto controllata a ${p.slow}/km.\n• Successivi 15 min: progressione graduale verso ${p.tempo}/km per allenare la tenuta a gambe stanche.\n• Defaticamento: ultimi 5-10 min lenti a ${p.recovery}/km.`;
+                                }
+                                const warm = 1.5;
+                                const cool = 1.0;
+                                const work = +(realKm - warm - cool).toFixed(1);
+                                const firstPart = +(work * 0.65).toFixed(1);
+                                const secondPart = +(work - firstPart).toFixed(1);
+                                return `• Riscaldamento: ${warm} km lenti (${p.slow}/km).\n• Blocco centrale: ${firstPart} km a ritmo ultra controllato (${p.slow}/km) + ${secondPart} km a ritmo medio-sostenuto (${p.tempo}/km) per allenare la tenuta a gambe stanche.\n• Defaticamento: ${cool} km lento (${p.slow}/km) (Totale sessione: ${realKm} km).`;
+                            }
+                        }
+                    ];
+                }
+
+                let startDate = new Date(); startDate.setHours(0,0,0,0);
+                const dayNameToIndex = { 'Lunedì': 0, 'Martedì': 1, 'Mercoledì': 2, 'Giovedì': 3, 'Venerdì': 4, 'Sabato': 5, 'Domenica': 6 };
+
+                let weeklyGrowth = isTimeUltra ? 1.1 : isUltra ? 1.6 : isLongRoad ? 1.5 : 1.0;
+
+                let weeks = [];
+                for (let w = 1; w <= weeksCount; w++) {
+                    let isDeloadWeek = (w % 4 === 0);
+                    let isTaperWeek = (w === weeksCount && weeksCount >= 4);
+
+                    let weekKm = baseKm + ((w - 1) * weeklyGrowth);
+                    if (isDeloadWeek) weekKm *= 0.80;
+                    if (isTaperWeek) weekKm *= 0.72;
+
+                    const longTarget = this.getLongTargetForWeek(cal, w - 1, isDeloadWeek, isTaperWeek, slowPaceSec);
+                    let maxInfrasettimanaleKm = cal.maxMidKm;
+
+                    let firstWeekMonday = new Date(startDate);
+                    let dow = firstWeekMonday.getDay();
+                    let distToMon = dow === 0 ? -6 : 1 - dow;
+                    firstWeekMonday.setDate(firstWeekMonday.getDate() + distToMon + (w - 1) * 7);
+
+                    let weekStart = new Date(firstWeekMonday);
+                    let weekEnd = new Date(firstWeekMonday); weekEnd.setDate(weekEnd.getDate() + 6);
+
+                    let hasRaceThisWeek = this.races.some(r => {
+                        if (!r.date) return false;
+                        let rDate = new Date(r.date);
+                        return rDate >= weekStart && rDate <= weekEnd;
+                    });
+
+                    if (hasRaceThisWeek) {
+                        weekKm *= 0.80;
+                    }
+
+                    let easySlotCounter = 0;
+
+                    let daysData = selectedDays.map((dayName) => {
+                        let dayIndex = dayNameToIndex[dayName];
+                        let exactDayDate = new Date(firstWeekMonday);
+                        exactDayDate.setDate(firstWeekMonday.getDate() + dayIndex);
+                        let dateKey = this.formatDateKey(exactDayDate);
+
+                        let matchedRaceForDay = this.races.find(r => r.date === dateKey);
+
+                        let isLong = (dayName === longDay);
+                        let isQuality = (dayName === qualityDay);
+
+                        let sessionKm = Math.round(weekKm / selectedDays.length);
+                        let durationLabel = null;
+                        let title = "Corsa Lenta Rigenerante (Fondo Lento)";
+                        let desc = `• Riscaldamento: 10 min camminata.\n• Corsa Costante: ${sessionKm} km a Ritmo Lento/Rigenerante (${paces.slow}/km - Zona 2).\n• Defaticamento: 5 min allungamento.`;
+
+                        let defaultShoe = this.shoes.length > 0 ? this.shoes[0].name : "Nessuna Scarpa";
+
+                        if (matchedRaceForDay) {
+                            let raceDistLabel = matchedRaceForDay.dist || "Gara";
+                            title = `🏅 Gara in Agenda VIP: ${matchedRaceForDay.name}`;
+                            let parsedRaceKm = parseFloat(matchedRaceForDay.dist) || sessionKm;
+                            sessionKm = isNaN(parsedRaceKm) ? sessionKm : parsedRaceKm;
+                            desc = `• Gara Ufficiale (${matchedRaceForDay.name} - ${raceDistLabel} km).\n• Sostituzione forzata: nessun lungo di tabella pianificato in questa data.`;
+                        } else if (isLong) {
+                            if (isTimeUltra) {
+                                durationLabel = longTarget.label;
+                                sessionKm = longTarget.km;
+
+                                if (isTaperWeek) {
+                                    title = `Lungo a Tempo di Rifinitura (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} a ritmo lento controllato (${paces.slow}/km), con ultimi 10 min molto sciolti (stima indicativa: ~${sessionKm} km).\n• Spunto indicativo (non obbligatorio): eventuale alternanza 9' corsa + 1' camminata solo se utile a sciogliere le gambe.`;
+                                } else {
+                                    title = `Lungo a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} di corsa aerobica controllata a ${paces.slow}/km (stima indicativa: ~${sessionKm} km, non vincolanti).\n• Spunto indicativo (non obbligatorio): se ti fa comodo o senti il bisogno di rifiatare, puoi alternare circa 9' di corsa e 1' di camminata attiva o agganciarti ai ristori.`;
+                                }
+                            } else {
+                                sessionKm = longTarget.km;
+                                if (isTaperWeek) {
+                                    title = "Lungo di Rifinitura Pre-Gara";
+                                    desc = `• Seduta leggera pre-gara a ritmo controllato (${paces.slow}/km) con ultimi 2 km a ritmo gara (${paces.race}/km).\n• Distanza Obiettivo: ${sessionKm} km.`;
+                                } else {
+                                    title = isUltra ? "Lungo Endurance Ultra (9+1 Indicativo)" : "Lungo Specifico (9+1 Indicativo)";
+                                    desc = `• Ritmo base consigliato: corsa lenta (${paces.slow}/km) per ${sessionKm} km.\n• Spunto indicativo (non obbligatorio): se ti fa comodo o senti il bisogno di rifiatare, puoi alternare circa 9' di corsa e 1' di camminata attiva o agganciarti ai ristori.`;
+                                }
+                            }
+                            if (this.shoes.some(s => s.category && s.category.includes('Lungo'))) {
+                                defaultShoe = this.shoes.find(s => s.category && s.category.includes('Lungo')).name;
+                            }
+                        } else if (isQuality) {
+                            let qWorkout = qualityPool[(w - 1) % qualityPool.length];
+                            if (isTimeUltra && typeof qWorkout.calcMinutes === 'function') {
+                                let targetQMinutes = qWorkout.calcMinutes();
+                                if (isDeloadWeek) targetQMinutes = Math.round(targetQMinutes * 0.85);
+                                if (isTaperWeek) targetQMinutes = Math.max(35, Math.round(targetQMinutes * 0.72));
+                                durationLabel = this.formatDurationMinutes(targetQMinutes);
+                                sessionKm = +((targetQMinutes * 60) / slowPaceSec).toFixed(1);
+                                title = (hasRaceThisWeek || isTaperWeek) ? `Qualità a Tempo (Richiamo): ${qWorkout.name}` : `Qualità a Tempo: ${qWorkout.name}`;
+                                desc = qWorkout.buildDesc(sessionKm, paces, durationLabel);
+                            } else {
+                                sessionKm = isTaperWeek ? Math.max(5, +(qWorkout.calcKm() * 0.75).toFixed(1)) : qWorkout.calcKm();
+                                title = (hasRaceThisWeek || isTaperWeek) ? `Qualità (Richiamo Brillantezza): ${qWorkout.name}` : `Qualità: ${qWorkout.name}`;
+                                desc = qWorkout.buildDesc(sessionKm, paces);
+                            }
+                            if (this.shoes.some(s => s.category && s.category.includes('Veloci'))) {
+                                defaultShoe = this.shoes.find(s => s.category && s.category.includes('Veloci')).name;
+                            }
+                        } else {
+                            easySlotCounter++;
+                            if (isTimeUltra) {
+                                let baseEasyMinutes = level === 'principiante' ? 45 : level === 'intermedio' ? 50 : 55;
+                                let progressMin = Math.min(18, Math.round((w - 1) * 1.5));
+                                let easyMinutes = baseEasyMinutes + progressMin + (easySlotCounter > 1 ? 5 : 0);
+                                if (isDeloadWeek) easyMinutes = Math.round(easyMinutes * 0.82);
+                                if (isTaperWeek) easyMinutes = Math.max(35, Math.round(easyMinutes * 0.75));
+                                easyMinutes = Math.min(70, Math.max(35, easyMinutes));
+
+                                durationLabel = this.formatDurationMinutes(easyMinutes);
+                                sessionKm = +((easyMinutes * 60) / slowPaceSec).toFixed(1);
+
+                                if (isDeloadWeek || isTaperWeek) {
+                                    title = `Corsa Rigenerante a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} sciolti a ${paces.recovery}/km (respiro facile, stima indicativa: ~${sessionKm} km).\n• Avvio con 5-10 min di camminata o corsa molto dolce e 5 min di mobilità finale.`;
+                                } else if (easySlotCounter > 1) {
+                                    title = `Fondo Lento Aerobico a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti; stima: ~${sessionKm} km).\n• Cura postura rilassata e appoggio naturale, con 5 min di allungamento finale.`;
+                                } else {
+                                    title = `Corsa Lenta Aerobica a Tempo (${durationLabel})`;
+                                    desc = `• Durata principale: ${durationLabel} a ritmo aerobico costante (${paces.slow}/km, o ${paces.recovery}/km a gambe pesanti; stima: ~${sessionKm} km).\n• Riscaldamento graduale nei primi 10 min e defaticamento leggero al termine.`;
+                                }
+                            } else {
+                                sessionKm = Math.min(sessionKm, maxInfrasettimanaleKm);
+                                sessionKm = Math.max(5, sessionKm);
+                                if (isDeloadWeek || isTaperWeek) {
+                                    title = "Corsa Rigenerante (Recupero Facile)";
+                                    desc = `• Riscaldamento: 10 min camminata o avvio molto dolce.\n• Corsa Rigenerante: ${sessionKm} km sciolti a ${paces.recovery}/km (ben sotto soglia, respiro facile).\n• Defaticamento: 5 min allungamento.`;
+                                } else {
+                                    title = "Corsa Lenta / Fondo Lento Aerobico";
+                                    desc = `• Riscaldamento: 10 min camminata.\n• Fondo Lento: ${sessionKm} km a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti).\n• Defaticamento: 5 min allungamento.`;
+                                }
+                            }
+                        }
+
+                        return { day: dayName, dateKey: dateKey, title: title, km: sessionKm, durationLabel: durationLabel, instructions: desc, completed: false, skipped: false, shoe: defaultShoe, notes: "", feeling: "gestibile", injuryZone: "arco_piede", preAdaptationBackup: null };
+                    });
+
+                    let actualWeekKm = +(daysData.reduce((acc, d) => acc + d.km, 0)).toFixed(1);
+                    let actualWeekMinutes = daysData.reduce((acc, d) => acc + this.parseDurationLabelToMinutes(d.durationLabel), 0);
+                    weeks.push({ weekNumber: w, totalKm: actualWeekKm, totalMinutes: actualWeekMinutes, days: daysData });
+                }
+
+                this.fullPlan = { weeks: weeks };
+                this.determineCurrentWeekIndex();
+                document.getElementById('btn-cancel-onboarding').classList.add('hidden');
+                document.getElementById('onboarding-title').innerText = "Running Coach Pro";
+                document.getElementById('onboarding-subtitle').innerText = "Il tuo coach personale per la preparazione atletica.";
+                this.saveData();
+                this.renderDashboard();
+                this.showScreen('screen-dashboard');
+                alert(`✨ Programma aggiornato con successo (${weeksCount} settimane)!`);
+            }
+
+            handleFeelingChange() {
+                const val = document.getElementById('detail-feeling').value;
+                const showZone = (val === 'fastidio' || val === 'infortunio');
+                document.getElementById('injury-zone-container').classList.toggle('hidden', !showZone);
+                document.getElementById('btn-apply-injury-stop').classList.toggle('hidden', val !== 'infortunio');
+            }
+
+            detectInjuryZoneFromInputs(selectedZone, notesText) {
+                const t = (notesText || "").toLowerCase();
+                if (t.includes("arco") || t.includes("plantare") || t.includes("piede") || t.includes("fascite") || t.includes("tallone")) return "arco_piede";
+                if (t.includes("polpaccio") || t.includes("tendine") || t.includes("achille")) return "polpaccio_tendine";
+                if (t.includes("ginocchio") || t.includes("rotula")) return "ginocchio";
+                if (t.includes("caviglia") || t.includes("storta") || t.includes("distorsione")) return "caviglia";
+                if (t.includes("schiena") || t.includes("lombare") || t.includes("anca")) return "schiena_lombare";
+                return selectedZone || "muscolare_generico";
+            }
+
+            getZoneAdvice(zoneKey) {
+                const map = {
+                    arco_piede: {
+                        label: "Arco plantare / Piede",
+                        advice: "Evita ripetute, allunghi e terreni sconnessi; privilegia scarpe stabili/ammortizzate e ritmo lento."
+                    },
+                    polpaccio_tendine: {
+                        label: "Polpaccio / Tendine d'Achille",
+                        advice: "Stop a salite, scatti e cambi di ritmo bruschi; mantieni cadenza agile senza spingere di avampiede."
+                    },
+                    ginocchio: {
+                        label: "Ginocchio",
+                        advice: "Riduci il carico complessivo ed evita discese o lunghi impegnativi finché non scompare il fastidio."
+                    },
+                    caviglia: {
+                        label: "Caviglia",
+                        advice: "Corri solo su asfalto o ciclabile regolare e pianeggiante a ritmo controllato, fermandoti se avverti instabilità."
+                    },
+                    schiena_lombare: {
+                        label: "Schiena / Zona lombare",
+                        advice: "Alleggerisci il carico ed evita uscite troppo lunghe; cura postura rilassata e mobilità post-corsa."
+                    },
+                    muscolare_generico: {
+                        label: "Affaticamento / Contrattura muscolare",
+                        advice: "Elimina i lavori intensi e favorisci il recupero attivo in Zona 2."
+                    }
+                };
+                return map[zoneKey] || map.muscolare_generico;
+            }
+
+            getUpcomingSessions(limitCount) {
+                let list = [];
+                for (let wIdx = this.selectedWeekIndex; wIdx < this.fullPlan.weeks.length; wIdx++) {
+                    const weekObj = this.fullPlan.weeks[wIdx];
+                    const startD = (wIdx === this.selectedWeekIndex) ? this.activeDayIndex + 1 : 0;
+                    for (let dIdx = startD; dIdx < weekObj.days.length; dIdx++) {
+                        const cand = weekObj.days[dIdx];
+                        if (!cand.completed && !cand.skipped && !cand.title.includes("Gara")) {
+                            list.push({ dayObj: cand, weekObj: weekObj, wIdx: wIdx, dIdx: dIdx });
+                            if (list.length >= limitCount) return list;
+                        }
+                    }
+                }
+                return list;
+            }
+
+            recalculateAllWeekTotals() {
+                if (!this.fullPlan || !this.fullPlan.weeks) return;
+                this.fullPlan.weeks.forEach(w => {
+                    w.totalKm = +(w.days.reduce((acc, d) => acc + (d.skipped ? 0 : d.km), 0)).toFixed(1);
+                    w.totalMinutes = w.days.reduce((acc, d) => acc + (d.skipped ? 0 : this.parseDurationLabelToMinutes(d.durationLabel)), 0);
+                });
+            }
+
+            saveBackupForSessions(sourceDayObj, items) {
+                if (!sourceDayObj || !items || items.length === 0) return;
+                if (!sourceDayObj.preAdaptationBackup) {
+                    sourceDayObj.preAdaptationBackup = items.map(item => ({
+                        wIdx: item.wIdx,
+                        dIdx: item.dIdx,
+                        title: item.dayObj.title,
+                        km: item.dayObj.km,
+                        durationLabel: item.dayObj.durationLabel || null,
+                        instructions: item.dayObj.instructions,
+                        completed: item.dayObj.completed,
+                        skipped: item.dayObj.skipped
+                    }));
+                }
+            }
+
+            hasAnyInjuryAdaptationInPlan(currentDayObj) {
+                if (currentDayObj && Array.isArray(currentDayObj.preAdaptationBackup) && currentDayObj.preAdaptationBackup.length > 0) {
+                    return true;
+                }
+                if (currentDayObj && (currentDayObj.feeling === "infortunio" || (currentDayObj.skipped && currentDayObj.title.includes("Infortunio")))) {
+                    return true;
+                }
+                if (this.fullPlan && Array.isArray(this.fullPlan.weeks)) {
+                    return this.fullPlan.weeks.some(w =>
+                        w.days.some(d =>
+                            (Array.isArray(d.preAdaptationBackup) && d.preAdaptationBackup.length > 0) ||
+                            d.title.includes("Stop Infortunio") ||
+                            d.title.includes("Rientro Graduale")
+                        )
+                    );
+                }
+                return false;
+            }
+
+            cancelInjuryStop() {
+                if (this.activeDayIndex === null || !this.fullPlan || !this.fullPlan.weeks) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const paces = this.calculatePaces();
+
+                let restoredCount = 0;
+
+                const backupSources = [];
+                if (Array.isArray(dayObj.preAdaptationBackup)) {
+                    backupSources.push(dayObj);
+                }
+                this.fullPlan.weeks.forEach(w => {
+                    w.days.forEach(d => {
+                        if (d !== dayObj && Array.isArray(d.preAdaptationBackup)) {
+                            backupSources.push(d);
+                        }
+                    });
+                });
+
+                backupSources.forEach(src => {
+                    src.preAdaptationBackup.forEach(b => {
+                        const target = this.fullPlan.weeks[b.wIdx] && this.fullPlan.weeks[b.wIdx].days[b.dIdx];
+                        if (target) {
+                            target.title = b.title;
+                            target.km = b.km;
+                            target.durationLabel = b.durationLabel || null;
+                            target.instructions = b.instructions;
+                            target.completed = b.completed;
+                            target.skipped = b.skipped;
+                            restoredCount++;
+                        }
+                    });
+                    src.preAdaptationBackup = null;
+                });
+
+                this.fullPlan.weeks.forEach(w => {
+                    w.days.forEach(d => {
+                        if (d.title.includes("Stop Infortunio") || d.title.includes("Rientro Graduale")) {
+                            const fallbackKm = d.km > 0 ? d.km : 6;
+                            d.skipped = false;
+                            d.km = fallbackKm;
+                            d.durationLabel = null;
+                            d.title = "Corsa Lenta / Fondo Lento Aerobico";
+                            d.instructions = `• Riscaldamento: 10 min camminata.\n• Fondo Lento: ${fallbackKm} km a ritmo aerobico confortevole (${paces.slow}/km, o ${paces.recovery}/km se senti le gambe pesanti).\n• Defaticamento: 5 min allungamento.`;
+                            restoredCount++;
+                        }
+                    });
+                });
+
+                if (dayObj.skipped && dayObj.title.includes("Infortunio")) {
+                    dayObj.skipped = false;
+                }
+                dayObj.feeling = "gestibile";
+                document.getElementById('detail-feeling').value = "gestibile";
+                document.getElementById('btn-cancel-injury-stop').classList.add('hidden');
+                this.handleFeelingChange();
+
+                this.recalculateAllWeekTotals();
+                this.saveData();
+                this.renderDashboard();
+                this.openDetail(this.activeDayIndex);
+
+                if (restoredCount > 0) {
+                    alert(`↩️ Stop infortunio annullato: ripristinate ${restoredCount} sedute allo stato regolare!`);
+                } else {
+                    alert("↩️ Stato fisico reimpostato su 'Faticoso ma gestibile'.");
+                }
+            }
+
+            applyPostWorkoutAdaptation(feeling, notesText, selectedZone, sourceDayObj = null) {
+                const textLower = (notesText || "").toLowerCase();
+                const injuryKeywords = ["infortunio", "strappo", "stiramento", "tendinite", "fascite", "fermarmi", "stop"];
+                const painKeywords = ["dolore", "fastidio", "male", "fitta", "polpaccio", "arco", "plantare", "piede", "caviglia", "ginocchio", "schiena", "tendine"];
+                const fatigueKeywords = ["pesanti", "stanco", "stanca", "stanchezza", "affaticato", "affaticata", "esausto", "scarico", "sonno", "fatica"];
+
+                const hasInjurySignal = (feeling === "infortunio") || injuryKeywords.some(k => textLower.includes(k));
+                const hasPainSignal = !hasInjurySignal && ((feeling === "fastidio") || painKeywords.some(k => textLower.includes(k)));
+                const hasFatigueSignal = !hasInjurySignal && !hasPainSignal && ((feeling === "stanco") || fatigueKeywords.some(k => textLower.includes(k)));
+
+                if (!hasInjurySignal && !hasPainSignal && !hasFatigueSignal) {
+                    return null;
+                }
+
+                const paces = this.calculatePaces();
+                const resolvedZone = this.detectInjuryZoneFromInputs(selectedZone, notesText);
+                const zoneInfo = this.getZoneAdvice(resolvedZone);
+
+                if (hasInjurySignal) {
+                    const upcoming = this.getUpcomingSessions(4);
+                    if (upcoming.length === 0) return null;
+
+                    this.saveBackupForSessions(sourceDayObj, upcoming);
+
+                    upcoming.forEach((item, idx) => {
+                        const s = item.dayObj;
+                        const origKm = s.km || 6;
+                        const origMins = this.parseDurationLabelToMinutes(s.durationLabel);
+                        if (idx < 2) {
+                            s.skipped = true;
+                            s.completed = false;
+                            s.km = 0;
+                            s.durationLabel = null;
+                            s.title = `🛑 Stop Infortunio (${zoneInfo.label})`;
+                            s.instructions = `• Riposo assoluto programmato per recupero da infortunio (${zoneInfo.label}).\n• ${zoneInfo.advice}\n• Riprendi solo in assenza di dolore.`;
+                        } else if (idx === 2) {
+                            const gradKm = Math.max(3, +(origKm * 0.5).toFixed(1));
+                            s.skipped = false;
+                            s.km = gradKm;
+                            s.durationLabel = origMins > 0 ? this.formatDurationMinutes(Math.max(25, Math.round(origMins * 0.5))) : null;
+                            const targetLabel = s.durationLabel ? `${s.durationLabel} (~${gradKm} km indic.)` : `${gradKm} km`;
+                            s.title = `🌱 Rientro Graduale Step 1 (${zoneInfo.label})`;
+                            s.instructions = `• Ripresa post-infortunio al 50% (${targetLabel}) a ritmo rigenerante molto facile (${paces.recovery}/km).\n• ${zoneInfo.advice}\n• Se avverti anche un minimo fastidio, interrompi subito.`;
+                        } else {
+                            const gradKm = Math.max(4, +(origKm * 0.7).toFixed(1));
+                            s.skipped = false;
+                            s.km = gradKm;
+                            s.durationLabel = origMins > 0 ? this.formatDurationMinutes(Math.max(35, Math.round(origMins * 0.7))) : null;
+                            const targetLabel = s.durationLabel ? `${s.durationLabel} (~${gradKm} km indic.)` : `${gradKm} km`;
+                            s.title = `🌿 Rientro Graduale Step 2 (${zoneInfo.label})`;
+                            s.instructions = `• Ripresa progressiva al 70% (${targetLabel}) a ritmo aerobico controllato (${paces.slow}/km), ancora senza qualità.\n• ${zoneInfo.advice}`;
+                        }
+                    });
+
+                    this.recalculateAllWeekTotals();
+                    return `🛑 Protocollo Infortunio Attivato (${zoneInfo.label}): le prossime 2 sedute sono state messe in pausa (riposo) e le 2 successive impostate come rientro graduale al 50% e 70% del carico. Puoi annullarlo in qualsiasi momento dal dettaglio della seduta.`;
+                }
+
+                const upcoming = this.getUpcomingSessions(2);
+                if (upcoming.length === 0) return null;
+
+                this.saveBackupForSessions(sourceDayObj, upcoming);
+
+                if (hasPainSignal) {
+                    const first = upcoming[0].dayObj;
+                    const oldKm = first.km;
+                    const reducedKm = Math.max(4, +(oldKm * 0.7).toFixed(1));
+                    first.km = reducedKm;
+                    if (first.durationLabel) {
+                        const curMins = this.parseDurationLabelToMinutes(first.durationLabel);
+                        if (curMins > 0) first.durationLabel = this.formatDurationMinutes(Math.round(curMins * 0.7));
+                    }
+                    const targetText = first.durationLabel ? `${first.durationLabel} (~${reducedKm} km indic.)` : `${oldKm} km → ${reducedKm} km`;
+                    first.title = `🟠 Recupero Mirato -30% (${zoneInfo.label})`;
+                    first.instructions = `• Coach AI (Tutela ${zoneInfo.label}): Carico ridotto del 30% (${targetText}) e stop ai ritmi veloci.\n• Ritmo consigliato: rigenerante protettivo (${paces.recovery}/km).\n• ${zoneInfo.advice}`;
+
+                    if (upcoming[1]) {
+                        const second = upcoming[1].dayObj;
+                        const wasQual2 = second.title.toLowerCase().includes("qualità") || second.title.toLowerCase().includes("ripetute") || second.title.toLowerCase().includes("fartlek");
+                        if (wasQual2) {
+                            const secTarget = second.durationLabel ? `${second.durationLabel} (~${second.km} km indic.)` : `${second.km} km`;
+                            second.title = `Corsa Rigenerante Protettiva (${zoneInfo.label})`;
+                            second.instructions = `• Coach AI: Qualità sostituita da corsa rigenerante controllata (${secTarget} a ${paces.recovery}/km) per consolidare il recupero di ${zoneInfo.label}.`;
+                        }
+                    }
+
+                    this.recalculateAllWeekTotals();
+                    return `🟠 Intervento Mirato (${zoneInfo.label}): la prossima seduta (${first.day}) è stata ridotta a ${first.durationLabel || reducedKm + ' km'} a ritmo rigenerante protettivo. ${zoneInfo.advice}`;
+                }
+
+                if (hasFatigueSignal) {
+                    const first = upcoming[0].dayObj;
+                    const oldKm = first.km;
+                    const wasQuality = first.title.toLowerCase().includes("qualità") || first.title.toLowerCase().includes("ripetute") || first.title.toLowerCase().includes("fartlek");
+                    const reducedKm = Math.max(4, +(oldKm * 0.85).toFixed(1));
+                    first.km = reducedKm;
+                    if (first.durationLabel) {
+                        const curMins = this.parseDurationLabelToMinutes(first.durationLabel);
+                        if (curMins > 0) first.durationLabel = this.formatDurationMinutes(Math.round(curMins * 0.85));
+                    }
+                    const targetText = first.durationLabel ? `${first.durationLabel} (~${reducedKm} km indic.)` : `${reducedKm} km`;
+                    if (wasQuality) {
+                        first.title = "Corsa Rigenerante (Recupero Attivo)";
+                        first.instructions = `• Coach AI (Gestione Fatica): Seduta di qualità convertita in recupero attivo (${targetText}) per gambe affaticate.\n• Corsa rigenerante sciolta a ${paces.recovery}/km senza forzare i ritmi.`;
+                    } else {
+                        first.title = `${first.title} (Scarico Fatica -15%)`;
+                        first.instructions = `• Coach AI (Gestione Fatica): Carico ridotto del 15% (${targetText}) per favorire il recupero.\n• Mantieni ritmo rigenerante (${paces.recovery}/km).`;
+                    }
+                    this.recalculateAllWeekTotals();
+                    return `🧠 Coach AI: Rilevata stanchezza. Ho adattato la prossima seduta (${first.day}) a ${first.durationLabel || reducedKm + ' km'} in chiave recupero per evitare sovraccarico.`;
+                }
+
+                return null;
+            }
+
+            applyInjuryStopNow() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const feelingVal = document.getElementById('detail-feeling').value;
+                const zoneVal = document.getElementById('detail-injury-zone').value;
+                const notesVal = document.getElementById('detail-notes').value;
+
+                dayObj.feeling = feelingVal;
+                dayObj.injuryZone = zoneVal;
+                dayObj.notes = notesVal;
+                dayObj.skipped = true;
+                dayObj.completed = false;
+
+                const msg = this.applyPostWorkoutAdaptation("infortunio", notesVal, zoneVal, dayObj);
+                this.saveData();
+                this.closeDetail();
+                this.renderDashboard();
+                if (msg) alert(msg);
+            }
+
+            renderDashboard() {
+                const isTimePlan = (this.profile && this.profile.raceType === 'ultra_time');
+                document.getElementById('user-display').innerText = `${this.profile.raceType ? this.profile.raceType.toUpperCase() : 'ATLETA'} - ${this.profile.age || ''} anni`;
+                document.getElementById('dashboard-avatar').src = this.avatarUrl;
+
+                const tierBadge = document.getElementById('user-tier-badge');
+                const trialBanner = document.getElementById('trial-countdown-banner');
+
+                if (this.profile.is_vip) {
+                    tierBadge.innerText = "VIP ⭐";
+                    tierBadge.className = "text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 cursor-pointer";
+                    trialBanner.classList.add('hidden');
+                } else if (this.isUserVip()) {
+                    let daysLeft = this.getTrialDaysRemaining();
+                    tierBadge.innerText = `Prova VIP (${daysLeft}g) 🎁`;
+                    tierBadge.className = "text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer";
+
+                    document.getElementById('trial-days-remaining-text').innerText = `Ti restano ${daysLeft} giorni di prova gratuita.`;
+                    trialBanner.classList.remove('hidden');
+                } else if (this.profile.vip_requested) {
+                    tierBadge.innerText = "In attesa ⏳";
+                    tierBadge.className = "text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-500/30 cursor-pointer";
+                    trialBanner.classList.add('hidden');
+                } else {
+                    tierBadge.innerText = "Base 🟢";
+                    tierBadge.className = "text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-slate-700 text-slate-300 cursor-pointer";
+                    trialBanner.classList.add('hidden');
+                }
+
+                let totalPlanKm = 0, doneKm = 0;
+                let totalPlanMins = 0, doneMins = 0;
+                if (this.fullPlan && this.fullPlan.weeks) {
+                    this.fullPlan.weeks.forEach(w => w.days.forEach(d => {
+                        const mins = this.parseDurationLabelToMinutes(d.durationLabel);
+                        if (!d.skipped) {
+                            totalPlanKm += d.km;
+                            totalPlanMins += mins;
+                        }
+                        if (d.completed) {
+                            doneKm += d.km;
+                            doneMins += mins;
+                        }
+                    }));
+                }
+                totalPlanKm = Math.round(totalPlanKm * 10) / 10;
+                doneKm = Math.round(doneKm * 10) / 10;
+
+                if (isTimePlan && totalPlanMins > 0) {
+                    document.getElementById('report-total-label').innerText = "Tempo Totale Programma";
+                    document.getElementById('report-done-label').innerText = "Tempo Eseguito (Storico)";
+                    document.getElementById('report-total-km').innerText = this.formatDurationMinutes(totalPlanMins);
+                    document.getElementById('report-done-km').innerText = doneMins > 0 ? this.formatDurationMinutes(doneMins) : "0 min";
+                    document.getElementById('dashboard-stats-history').innerText = `Storico: ${doneMins > 0 ? this.formatDurationMinutes(doneMins) : '0 min'} (~${doneKm} km)`;
+                } else {
+                    document.getElementById('report-total-label').innerText = "Km Totali Programma";
+                    document.getElementById('report-done-label').innerText = "Km Eseguiti (Storico)";
+                    document.getElementById('report-total-km').innerText = `${totalPlanKm} km`;
+                    document.getElementById('report-done-km').innerText = `${doneKm} km`;
+                    document.getElementById('dashboard-stats-history').innerText = `Storico: ${doneKm} km`;
+                }
+
+                let percent = (isTimePlan && totalPlanMins > 0)
+                    ? Math.min(100, Math.round((doneMins / totalPlanMins) * 100))
+                    : (totalPlanKm > 0 ? Math.min(100, Math.round((doneKm / totalPlanKm) * 100)) : 0);
+                document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+                document.getElementById('progress-percent-text').innerText = `${percent}%`;
+
+                this.updateRaceCountdown();
+
+                const weekContainer = document.getElementById('week-selector-container');
+                weekContainer.innerHTML = '';
+                if (this.fullPlan && this.fullPlan.weeks) {
+                    this.fullPlan.weeks.forEach((w, idx) => {
+                        const btn = document.createElement('button');
+                        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${idx === this.selectedWeekIndex ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700'}`;
+                        btn.innerText = `Sett. ${w.weekNumber}`;
+                        btn.onclick = () => { this.selectedWeekIndex = idx; this.renderDashboard(); };
+                        weekContainer.appendChild(btn);
+                    });
+                }
+
+                document.getElementById('report-progress-badge').innerText = `Settimana ${this.selectedWeekIndex + 1}`;
+
+                const scheduleContainer = document.getElementById('weekly-schedule-container');
+                scheduleContainer.innerHTML = '';
+                if (this.fullPlan && this.fullPlan.weeks[this.selectedWeekIndex]) {
+                    this.fullPlan.weeks[this.selectedWeekIndex].days.forEach((dayObj, dayIdx) => {
+                        const div = document.createElement('div');
+                        let statusColor = 'bg-slate-900 border-slate-700 hover:border-slate-500';
+                        let statusText = 'Da fare';
+                        let textClass = 'text-white';
+
+                        if (dayObj.completed) {
+                            statusColor = 'bg-emerald-950/30 border-emerald-500/40';
+                            statusText = 'Completato';
+                        } else if (dayObj.skipped) {
+                            statusColor = 'bg-slate-900/50 border-slate-800 opacity-60';
+                            statusText = dayObj.title.includes('Infortunio') ? 'Stop Infortunio 🛑' : 'Saltato / Riposo';
+                            textClass = 'text-slate-400 line-through';
+                        } else if (dayObj.title.includes('Gara')) {
+                            statusColor = 'bg-amber-950/30 border-amber-500/50';
+                            statusText = 'Gara VIP ⭐';
+                            textClass = 'text-amber-300 font-bold';
+                        } else if (dayObj.title.includes('Rientro Graduale')) {
+                            statusColor = 'bg-emerald-950/20 border-emerald-500/30';
+                            statusText = 'Rientro Graduale 🌱';
+                            textClass = 'text-emerald-300';
+                        }
+
+                        let displayDateStr = this.formatDisplayDate(dayObj.dateKey);
+                        let primaryMetricHtml = dayObj.durationLabel
+                            ? `<span class="text-xs font-extrabold text-amber-300 block">${dayObj.durationLabel}</span><span class="text-[9px] text-slate-400 block">(~${dayObj.km} km indic.)</span>`
+                            : `<span class="text-xs font-extrabold ${textClass}">${dayObj.km} km</span>`;
+
+                        div.className = `p-2.5 rounded-xl border flex justify-between items-center cursor-pointer ${statusColor}`;
+                        div.onclick = () => this.openDetail(dayIdx);
+                        div.innerHTML = `<div><span class="text-[10px] uppercase font-bold text-emerald-400 block">${dayObj.day} ${displayDateStr ? '(' + displayDateStr + ')' : ''}</span><span class="text-xs font-bold ${textClass}">${dayObj.title}</span></div><div class="text-right">${primaryMetricHtml}<span class="block text-[9px] ${dayObj.completed ? 'text-emerald-400' : 'text-slate-500'}">${statusText}</span></div>`;
+                        scheduleContainer.appendChild(div);
+                    });
+                }
+            }
+
+            updateRaceCountdown() {
+                const box = document.getElementById('race-countdown-box');
+                const today = new Date(); today.setHours(0,0,0,0);
+                let futureRaces = this.races.filter(r => r.date && new Date(r.date) >= today);
+                futureRaces.sort((a, b) => new Date(a.date) - new Date(b.date));
+                if (futureRaces.length > 0) {
+                    let nextRace = futureRaces[0];
+                    let diffDays = Math.ceil((new Date(nextRace.date) - today) / (1000 * 60 * 60 * 24));
+                    document.getElementById('countdown-race-name').innerText = `${nextRace.name} (${nextRace.dist} km)`;
+                    document.getElementById('countdown-days-val').innerText = diffDays;
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
+            }
+
+            openDetail(dayIdx) {
+                this.activeDayIndex = dayIdx;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[dayIdx];
+                let displayDateStr = this.formatDisplayDate(dayObj.dateKey);
+                document.getElementById('detail-day-title').innerText = `${dayObj.day} ${displayDateStr} - Settimana ${this.selectedWeekIndex + 1}`;
+
+                const metricLabel = document.getElementById('detail-metric-label');
+                const totalValEl = document.getElementById('detail-total-km');
+                const sublabelEl = document.getElementById('detail-time-sublabel');
+                if (dayObj.durationLabel) {
+                    metricLabel.innerText = "Durata Sessione (A Tempo)";
+                    totalValEl.innerText = dayObj.durationLabel;
+                    sublabelEl.innerText = `Stima chilometrica indicativa: ~${dayObj.km} km`;
+                    sublabelEl.classList.remove('hidden');
+                } else {
+                    metricLabel.innerText = "Chilometri Sessione";
+                    totalValEl.innerText = `${dayObj.km} km`;
+                    sublabelEl.classList.add('hidden');
+                }
+
+                document.getElementById('detail-instructions').innerText = dayObj.instructions;
+                document.getElementById('detail-notes').value = dayObj.notes || "";
+                document.getElementById('detail-feeling').value = dayObj.feeling || "gestibile";
+                document.getElementById('detail-injury-zone').value = dayObj.injuryZone || "arco_piede";
+                this.handleFeelingChange();
+
+                document.getElementById('btn-cancel-injury-stop').classList.toggle('hidden', !this.hasAnyInjuryAdaptationInPlan(dayObj));
+
+                const badge = document.getElementById('detail-completed-badge');
+                const btnComp = document.getElementById('btn-toggle-complete');
+                if (dayObj.completed) {
+                    badge.innerText = "Completato ✔"; badge.className = "text-[10px] px-2 py-1 bg-emerald-500/20 text-emerald-300 rounded-lg font-bold";
+                    btnComp.innerText = "Annulla Completamento";
+                } else if (dayObj.skipped) {
+                    badge.innerText = "Saltato / Riposo 💤"; badge.className = "text-[10px] px-2 py-1 bg-slate-800 text-slate-400 rounded-lg font-bold";
+                    btnComp.innerText = "✔ Segna come Completato";
+                } else {
+                    badge.innerText = "Da svolgere"; badge.className = "text-[10px] px-2 py-1 bg-slate-800 text-slate-400 rounded-lg";
+                    btnComp.innerText = "✔ Segna come Completato";
+                }
+
+                const isUltraOrLong = (dayObj.km > 22 || (dayObj.title.includes('Gara') && dayObj.km > 22));
+                const showNutrition = (dayObj.km > 14 || dayObj.title.includes('Gara'));
+
+                document.getElementById('nutrition-strategy-box').classList.toggle('hidden', !showNutrition);
+
+                if (showNutrition) {
+                    const nutritionContainer = document.getElementById('nutrition-plan-text');
+                    let kmTot = dayObj.km;
+
+                    let planHtml = `<div class="space-y-1.5 font-medium">`;
+
+                    if (!isUltraOrLong) {
+                        planHtml += `<p class="text-emerald-300 font-bold border-b border-emerald-500/20 pb-1">💧 Ristori & Gel Essential (~${kmTot} km):</p>`;
+                        if (kmTot >= 14 && kmTot <= 22) {
+                            planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>📍 <strong>Dopo ~60-75 min (Km 10-12)</strong>:</span> <span class="text-emerald-300">1 Gel Energetico + Acqua al ristoro 💧</span></div>`;
+                        } else if (kmTot < 14) {
+                            planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>📍 <strong>Gestione</strong>:</span> <span class="text-emerald-300">Idratazione standard e acqua al bisogno 💧</span></div>`;
+                        }
+                        planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-emerald-500/20 text-[11px]"><span>🏁 <strong>Fine seduta</strong>:</span> <span class="text-emerald-400 font-bold">Reintegro idrico finale!</span></div>`;
+                    } else {
+                        let stepKm = kmTot > 30 ? 10 : 7;
+                        planHtml += `<p class="text-amber-300 font-bold border-b border-amber-500/20 pb-1">⏱️ Tabella di Marcia Avanzata Dolce/Salato (~${kmTot} km):</p>`;
+
+                        for (let k = stepKm; k < kmTot; k += stepKm) {
+                            let isSecondHalf = k >= (kmTot * 0.45);
+                            if (!isSecondHalf) {
+                                planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>📍 <strong>Circa Km ${k}</strong>:</span> <span class="text-emerald-300">Gel Energetico / Snack Dolce + Acqua 💧</span></div>`;
+                            } else {
+                                planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>📍 <strong>Circa Km ${k}</strong>:</span> <span class="text-amber-200">Cibo Salato (panino/gallette) + Sali 🧂</span></div>`;
+                            }
+                        }
+                        planHtml += `<div class="flex justify-between bg-slate-900/60 p-1.5 rounded border border-amber-500/20 text-[11px]"><span>🏁 <strong>Fine seduta</strong>:</span> <span class="text-amber-400 font-bold">Recupero finale e reidratazione!</span></div>`;
+                    }
+
+                    planHtml += `</div>`;
+                    nutritionContainer.innerHTML = planHtml;
+                }
+
+                const shoeSelect = document.getElementById('detail-shoe-select');
+                shoeSelect.innerHTML = '';
+                if (this.shoes.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = ""; opt.innerText = "Nessuna scarpa associata";
+                    shoeSelect.appendChild(opt);
+                } else {
+                    this.shoes.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.name; opt.innerText = `${s.name} (${s.category || 'Generica'})`;
+                        if (s.name === dayObj.shoe) opt.selected = true;
+                        shoeSelect.appendChild(opt);
+                    });
+                }
+                this.showScreen('screen-detail');
+            }
+
+            editCurrentWorkout() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+
+                if (dayObj.durationLabel) {
+                    let newDur = prompt("Modifica la durata a tempo (es. 1h 45min o 55 min):", dayObj.durationLabel);
+                    if (newDur === null) return;
+                    if (newDur.trim() !== "") dayObj.durationLabel = newDur.trim();
+                }
+
+                let newKm = prompt("Modifica i chilometri (o stima indicativa km) per questa seduta:", dayObj.km);
+                if (newKm === null) return;
+                let parsedKm = parseFloat(newKm);
+                if (isNaN(parsedKm) || parsedKm < 0) { alert("Valore non valido."); return; }
+
+                let newTitle = prompt("Modifica la descrizione o il titolo dell'allenamento:", dayObj.title);
+                if (newTitle !== null) dayObj.title = newTitle;
+
+                dayObj.km = parsedKm;
+                this.recalculateAllWeekTotals();
+                this.saveData();
+                this.openDetail(this.activeDayIndex);
+                this.renderDashboard();
+                alert("✨ Allenamento modificato con successo!");
+            }
+
+            toggleCompleteCurrent() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const feelingVal = document.getElementById('detail-feeling').value;
+                const zoneVal = document.getElementById('detail-injury-zone').value;
+                const notesVal = document.getElementById('detail-notes').value;
+
+                dayObj.feeling = feelingVal;
+                dayObj.injuryZone = zoneVal;
+                dayObj.notes = notesVal;
+                dayObj.completed = !dayObj.completed;
+
+                let adaptationMsg = null;
+
+                if (dayObj.completed) {
+                    dayObj.skipped = false;
+                    dayObj.shoe = document.getElementById('detail-shoe-select').value;
+                    const shoeObj = this.shoes.find(s => s.name === dayObj.shoe);
+                    if (shoeObj) shoeObj.km += dayObj.km;
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal, dayObj);
+                }
+
+                this.saveData();
+                this.closeDetail();
+                this.renderDashboard();
+                if (adaptationMsg) {
+                    alert(adaptationMsg);
+                }
+            }
+
+            skipCurrentWorkout() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                const feelingVal = document.getElementById('detail-feeling').value;
+                const zoneVal = document.getElementById('detail-injury-zone').value;
+                const notesVal = document.getElementById('detail-notes').value;
+
+                dayObj.feeling = feelingVal;
+                dayObj.injuryZone = zoneVal;
+                dayObj.notes = notesVal;
+                dayObj.skipped = true;
+                dayObj.completed = false;
+
+                let adaptationMsg = null;
+                if (feelingVal === 'fastidio' || feelingVal === 'infortunio' || (notesVal && notesVal.trim().length > 0)) {
+                    adaptationMsg = this.applyPostWorkoutAdaptation(feelingVal, notesVal, zoneVal, dayObj);
+                }
+
+                this.recalculateAllWeekTotals();
+                this.saveData();
+                this.closeDetail();
+                this.renderDashboard();
+                if (adaptationMsg) {
+                    alert(adaptationMsg);
+                }
+            }
+
+            recordRaceAsWorkout() {
+                if (this.activeDayIndex === null) return;
+                const dayObj = this.fullPlan.weeks[this.selectedWeekIndex].days[this.activeDayIndex];
+                let raceKmInput = prompt("Quanti chilometri hai percorso in gara?", dayObj.km);
+                if (raceKmInput === null) return;
+                let raceKm = parseFloat(raceKmInput) || dayObj.km;
+
+                dayObj.completed = true;
+                dayObj.skipped = false;
+                dayObj.km = raceKm;
+                dayObj.durationLabel = null;
+                dayObj.title = "🏅 Partecipazione a Gara";
+                dayObj.instructions = `• Gara completata con successo.\n• Chilometri registrati: ${raceKm} km.`;
+
+                let shoeObj = this.shoes.length > 0 ? this.shoes[0] : null;
+                if (shoeObj) {
+                    dayObj.shoe = shoeObj.name;
+                    shoeObj.km += raceKm;
+                } else {
+                    dayObj.shoe = "Nessuna Scarpa";
+                }
+
+                this.recalculateAllWeekTotals();
+                this.saveData();
+                this.closeDetail();
+                this.renderDashboard();
+                alert(`🏆 Gara registrata con successo nello storico (${raceKm} km)!`);
+            }
+
+            closeDetail() { this.showScreen('screen-dashboard'); }
+            dropPlan() { if (confirm("Vuoi cambiare obiettivo resettando il piano?")) { this.fullPlan = null; this.saveData(); document.getElementById('btn-cancel-onboarding').classList.add('hidden'); document.getElementById('disclaimer-check').checked = false; this.showScreen('screen-onboarding'); } }
+
+            openRaces() {
+                if (!this.isUserVip()) { alert("⭐ L'Agenda Gare richiede un account VIP o un periodo di prova attivo."); return; }
+                this.renderRacesList(); this.showScreen('screen-races');
+            }
+            closeRaces() { this.showScreen('screen-dashboard'); }
+            openInfo() { this.showScreen('screen-info'); }
+            closeInfo() { this.showScreen('screen-dashboard'); }
+            toggleAgendaInfo() { document.getElementById('agenda-info-box').classList.toggle('hidden'); }
+
+            renderRacesList() {
+                const container = document.getElementById('races-list-container');
+                container.innerHTML = '';
+                if (this.races.length === 0) { container.innerHTML = '<p class="text-slate-500 text-center py-2">Nessuna gara in agenda VIP.</p>'; return; }
+                this.races.forEach((r, idx) => {
+                    const div = document.createElement('div');
+                    div.className = "bg-slate-800 p-2 rounded-lg border border-slate-700 flex justify-between items-center text-xs";
+                    div.innerHTML = `<div><span class="font-bold text-white block">${r.name}</span><span class="text-[10px] text-slate-400">Distanza: ${r.dist} km - Data: ${r.date}</span></div><button onclick="app.deleteRace(${idx})" class="text-rose-400 cursor-pointer">Elimina</button>`;
+                    container.appendChild(div);
+                });
+            }
+
+            analyzeRaceWithAI() {
+                const nameInput = document.getElementById('race-name').value.trim().toLowerCase();
+                const previewBox = document.getElementById('ai-race-preview');
+
+                if (!nameInput) {
+                    alert("Inserisci il nome della gara o la località da cercare.");
+                    return;
+                }
+
+                let foundRace = this.fidalMarcheDatabase.find(r =>
+                    r.name.toLowerCase().includes(nameInput) ||
+                    r.location.toLowerCase().includes(nameInput)
+                );
+
+                if (foundRace) {
+                    this.tempAnalyzedRace = foundRace;
+                    document.getElementById('ai-race-preview-title').innerText = `✨ Trovata: ${foundRace.name}`;
+                    document.getElementById('ai-race-preview-dist').innerText = `Distanza: ${foundRace.dist} km`;
+                    document.getElementById('ai-race-preview-details').innerHTML = `<strong>Località:</strong> ${foundRace.location}<br><strong>Descrizione Tracciato:</strong> ${foundRace.desc}`;
+                    document.getElementById('ai-race-preview-shoe').innerText = `👟 Consiglio Scarpa/Assetto: ${foundRace.shoe}`;
+                    previewBox.classList.remove('hidden');
+                } else {
+                    this.tempAnalyzedRace = null;
+                    previewBox.classList.add('hidden');
+                    alert("ℹ️ Gara non trovata nel database. Puoi impostare la distanza e la data a mano con i selettori.");
+                }
+            }
+
+            applyAnalyzedRace() {
+                if (!this.tempAnalyzedRace) return;
+                document.getElementById('race-name').value = this.tempAnalyzedRace.name;
+
+                const distSelect = document.getElementById('race-dist-select');
+                let dStr = this.tempAnalyzedRace.dist;
+                if (["9", "10", "11", "12", "15", "20", "21.1", "42.2"].includes(dStr)) {
+                    distSelect.value = dStr === "21" ? "21.1" : dStr === "42" ? "42.2" : dStr;
+                } else {
+                    distSelect.value = "custom_km";
+                    document.getElementById('race-dist-custom').value = dStr;
+                    document.getElementById('field-custom-dist').classList.remove('hidden');
+                }
+
+                document.getElementById('ai-race-preview').classList.add('hidden');
+                alert("✨ Informazioni sul tracciato applicate! Scegli la data esatta in cui intendi correrla e clicca su '+ Aggiungi in Agenda VIP'.");
+            }
+
+            addRace() {
+                const name = document.getElementById('race-name').value;
+                const distSelect = document.getElementById('race-dist-select').value;
+                let dist = distSelect;
+                if (distSelect === 'custom_km') dist = document.getElementById('race-dist-custom').value;
+
+                const date = document.getElementById('race-date').value;
+                if (!name || !date) { alert("Inserisci nome e data della gara."); return; }
+                this.races.push({ name, dist, date });
+                this.saveData();
+                this.renderRacesList();
+                alert(`🏅 Gara "${name}" aggiunta in agenda con successo!`);
+            }
+
+            deleteRace(idx) { this.races.splice(idx, 1); this.saveData(); this.renderRacesList(); }
+
+            openSettings() {
+                document.getElementById('settings-preview-avatar').src = this.avatarUrl;
+                this.renderShoesSettings();
+
+                if (this.profile && this.profile.created_at) {
+                    let daysLeft = this.getTrialDaysRemaining();
+                    let noteText = this.profile.is_vip ?
+                        "✅ Account VIP permanente attivato." :
+                        `⏳ Prova VIP attiva: ti restano <strong>${daysLeft} giorni</strong> di prova gratuita. Fai una donazione di 3€ per renderlo permanente!`;
+                    document.getElementById('settings-trial-status-note').innerHTML = noteText;
+                }
+
+                this.showScreen('screen-settings');
+            }
+            closeSettings() { this.showScreen('screen-dashboard'); }
+
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        let w = img.width, h = img.height, max = 200;
+                        if (w > h) { if (w > max) { h *= max / w; w = max; } } else { if (h > max) { w *= max / h; h = max; } }
+                        canvas.width = w; canvas.height = h;
+                        ctx.drawImage(img, 0, 0, w, h);
+                        this.avatarUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        document.getElementById('settings-preview-avatar').src = this.avatarUrl;
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            analyzeShoeWithAI() {
+                const nameInput = document.getElementById('new-shoe-name').value.trim();
+                if (!nameInput) { alert("Inserisci il nome della scarpa."); return; }
+                document.getElementById('ai-shoe-preview').classList.remove('hidden');
+                document.getElementById('ai-preview-category').innerText = "Analisi IA in corso... 🔄";
+                setTimeout(() => {
+                    let cat = "Lungo / Massimo Ammortizzamento 🟢", max = 750, desc = "Ottima protezione ammortizzata.";
+                    if (nameInput.toLowerCase().includes('superblast') || nameInput.toLowerCase().includes('neo vista') || nameInput.toLowerCase().includes('glycerin')) {
+                        cat = "Lavori Veloci / Fartlek 🔵"; max = 600; desc = "Reattiva per ripetute e ritmi medi.";
+                    }
+                    this.tempAnalyzedShoe = { name: nameInput, category: cat, km: 0, maxKm: max, description: desc };
+                    document.getElementById('ai-preview-category').innerText = `Categoria: ${cat}`;
+                    document.getElementById('ai-preview-maxkm').innerText = `Max: ${max} km`;
+                    document.getElementById('ai-preview-desc').innerText = desc;
+                    document.getElementById('btn-save-ai-shoe').classList.remove('hidden');
+                }, 600);
+            }
+
+            addAnalyzedShoe() {
+                if (!this.tempAnalyzedShoe) return;
+                this.shoes.push(this.tempAnalyzedShoe);
+                this.tempAnalyzedShoe = null;
+                document.getElementById('new-shoe-name').value = '';
+                document.getElementById('ai-shoe-preview').classList.add('hidden');
+                document.getElementById('btn-save-ai-shoe').classList.add('hidden');
+                this.saveData();
+                this.renderShoesSettings();
+            }
+
+            renderShoesSettings() {
+                const container = document.getElementById('shoes-management-container');
+                container.innerHTML = '';
+                if (this.shoes.length === 0) {
+                    container.innerHTML = '<p class="text-slate-500 text-center py-2 text-[11px]">Nessuna scarpa in archivio. Puoi aggiungerne una quando desideri.</p>';
+                    return;
+                }
+                this.shoes.forEach((s, idx) => {
+                    const div = document.createElement('div');
+                    div.className = "bg-slate-900 p-2 rounded-lg border border-slate-700 flex justify-between items-center text-xs";
+                    div.innerHTML = `<div><span class="font-bold text-white block">${s.name}</span><span class="text-[10px] text-emerald-400">${s.category} - Usurata: ${s.km} km</span></div><button onclick="app.deleteShoe(${idx})" class="text-rose-400 cursor-pointer">Elimina</button>`;
+                    container.appendChild(div);
+                });
+            }
+
+            deleteShoe(idx) {
+                this.shoes.splice(idx, 1);
+                this.saveData();
+                this.renderShoesSettings();
+            }
+
+            saveSettings() { this.saveData(); this.closeSettings(); alert("Impostazioni salvate!"); }
+
+            async deleteAccountData() {
+                if (confirm("Sei sicuro di voler rimuovere definitivamente il tuo account e tutti i dati associati? L'operazione è irreversibile.")) {
+                    try {
+                        if (this.userId) {
+                            await supabaseClient.from('runners').delete().eq('user_id', this.userId);
+                        }
+                    } catch (e) {
+                        console.error("Errore cancellazione cloud:", e);
+                    }
+                    localStorage.clear();
+                    alert("Account rimosso con successo.");
+                    location.reload();
+                }
+            }
+
+            exportCompletePDF() {
+                if (!this.isUserVip()) { alert("⭐ L'esportazione PDF richiede un account VIP o un periodo di prova attivo."); return; }
+                if (!this.fullPlan || !this.fullPlan.weeks) { alert("Nessun programma da esportare."); return; }
+
+                const isTimePlan = (this.profile && this.profile.raceType === 'ultra_time');
+                const container = document.createElement('div');
+                container.style.padding = "20px";
+                container.style.fontFamily = "Arial, sans-serif";
+                container.style.color = "#000";
+                container.style.background = "#fff";
+
+                let htmlContent = `
+                    <div style="text-align: center; border-bottom: 2px solid #334155; padding-bottom: 12px; margin-bottom: 20px;">
+                        <h1 style="color: #0f172a; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">RUNNING COACH PRO</h1>
+                        <p style="font-size: 9px; color: #64748b; font-weight: bold; text-transform: uppercase; margin: 4px 0;">Running Coach Pro – Designed by Jovy</p>
+                        <h2 style="color: #334155; font-size: 14px; margin: 4px 0;">Programma di Allenamento Ufficiale</h2>
+                        <p style="font-size: 11px; margin: 3px 0; color: #475569;"><strong>Obiettivo:</strong> ${this.profile.raceType ? this.profile.raceType.toUpperCase() : 'PERSONALIZZATO'} | <strong>Età:</strong> ${this.profile.age || 'N/D'} anni | <strong>Livello:</strong> ${this.profile.level || 'N/D'}</p>
+                    </div>
+                `;
+
+                this.fullPlan.weeks.forEach(w => {
+                    const weekMins = w.days.reduce((acc, d) => acc + (d.skipped ? 0 : this.parseDurationLabelToMinutes(d.durationLabel)), 0);
+                    const weekHeaderMetric = (isTimePlan && weekMins > 0)
+                        ? `Durata Totale: ${this.formatDurationMinutes(weekMins)} (~${w.totalKm} km indic.)`
+                        : `Km Totali: ${w.totalKm} km`;
+                    htmlContent += `
+                        <div style="margin-bottom: 18px; page-break-inside: avoid;">
+                            <h3 style="background: #e2e8f0; color: #0f172a; padding: 6px 10px; font-size: 13px; margin: 0 0 6px 0; border-radius: 3px; border-left: 4px solid #059669;">Settimana ${w.weekNumber} (${weekHeaderMetric})</h3>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
+                                <thead>
+                                    <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1;">
+                                        <th style="padding: 6px; text-align: left; width: 22%; color: #334155;">Giorno</th>
+                                        <th style="padding: 6px; text-align: left; width: 42%; color: #334155;">Allenamento</th>
+                                        <th style="padding: 6px; text-align: center; width: 15%; color: #334155;">Durata / Km</th>
+                                        <th style="padding: 6px; text-align: left; width: 21%; color: #334155;">Scarpa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+
+                    w.days.forEach(d => {
+                        let displayDateStr = this.formatDisplayDate(d.dateKey);
+                        let metricCell = d.durationLabel
+                            ? `<strong>${d.durationLabel}</strong><br><span style="font-size:8px; color:#64748b;">(~${d.km} km indic.)</span>`
+                            : `${d.km} km`;
+                        htmlContent += `
+                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <td style="padding: 6px; font-weight: bold; vertical-align: top; color: #0f172a;">${d.day} ${displayDateStr ? '(' + displayDateStr + ')' : ''}</td>
+                                <td style="padding: 6px; vertical-align: top;"><strong style="color: #0f172a;">${d.title}</strong><br><span style="font-size: 9px; color: #475569; white-space: pre-line; line-height: 1.3;">${d.instructions}</span></td>
+                                <td style="padding: 6px; text-align: center; font-weight: bold; vertical-align: top; color: #059669;">${metricCell}</td>
+                                <td style="padding: 6px; font-size: 9px; color: #64748b; vertical-align: top;">${d.shoe}</td>
+                            </tr>
+                        `;
+                    });
+
+                    htmlContent += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = htmlContent;
+
+                const opt = {
+                    margin:       10,
+                    filename:     'Running_Coach_Pro_Tabella_Ufficiale.pdf',
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                html2pdf().from(container).set(opt).save();
+            }
+
+            exportCompleteExcel() {
+                if (!this.isUserVip()) { alert("⭐ L'esportazione Excel richiede un account VIP o un periodo di prova attivo."); return; }
+                let rows = [];
+                this.fullPlan.weeks.forEach(w => w.days.forEach(d => rows.push({ Settimana: w.weekNumber, Giorno: d.day, Data: d.dateKey || '', Allenamento: d.title, Durata: d.durationLabel || '', Km_Indicativi: d.km, Scarpa: d.shoe })));
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Allenamenti");
+                XLSX.writeFile(wb, "Running_Coach_Pro_Report.xlsx");
             }
         }
 
